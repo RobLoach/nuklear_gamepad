@@ -19,6 +19,14 @@ NK_API struct nk_gamepad_input_source nk_gamepad_raylib_input_source(void* user_
 #ifndef NUKLEAR_GAMEPAD_RAYLIB_IMPLEMENTATION_ONCE
 #define NUKLEAR_GAMEPAD_RAYLIB_IMPLEMENTATION_ONCE
 
+#ifndef NK_GAMEPAD_RAYLIB_MAX_GAMEPADS
+#ifdef MAX_GAMEPADS
+#define NK_GAMEPAD_RAYLIB_MAX_GAMEPADS MAX_GAMEPADS
+#else
+#define NK_GAMEPAD_RAYLIB_MAX_GAMEPADS 4
+#endif
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -49,6 +57,8 @@ int nk_gamepad_raylib_map_button(int button) {
 void nk_gamepad_raylib_update(struct nk_gamepads* gamepads, void* user_data) {
     int num;
     int i;
+    int device;
+    int first_free;
     float leftTrigger;
     float rightTrigger;
     NK_UNUSED(user_data);
@@ -56,28 +66,56 @@ void nk_gamepad_raylib_update(struct nk_gamepads* gamepads, void* user_data) {
         return;
     }
 
+    /* Put newly connected gamepads in the first free slot. Each slot's data holds its device index + 1, so NULL is free. */
+    for (device = 0; device < NK_GAMEPAD_RAYLIB_MAX_GAMEPADS; device++) {
+        if (!IsGamepadAvailable(device)) {
+            continue;
+        }
+        first_free = -1;
+        for (num = 0; num < NK_GAMEPAD_MAX; num++) {
+            if (gamepads->gamepads[num].data == (void*)(nk_ptr)(device + 1)) {
+                first_free = -1;
+                break;
+            }
+            if (first_free < 0 && gamepads->gamepads[num].data == NULL) {
+                first_free = num;
+            }
+        }
+        if (first_free >= 0) {
+            gamepads->gamepads[first_free].data = (void*)(nk_ptr)(device + 1);
+        }
+    }
+
     for (num = 0; num < NK_GAMEPAD_MAX; num++) {
-        if (!IsGamepadAvailable(num)) {
+        if (gamepads->gamepads[num].data == NULL) {
+            nk_gamepad_set_available(gamepads, num, nk_false);
+            continue;
+        }
+        device = (int)(nk_ptr)gamepads->gamepads[num].data - 1;
+
+        /* Make sure it's still connected. */
+        if (!IsGamepadAvailable(device)) {
+            gamepads->gamepads[num].data = NULL;
             nk_gamepad_set_available(gamepads, num, nk_false);
             continue;
         }
 
         gamepads->gamepads[num].available = nk_true;
         for (i = NK_GAMEPAD_BUTTON_FIRST; i < NK_GAMEPAD_BUTTON_LAST; i++) {
-            if (IsGamepadButtonDown(num, nk_gamepad_raylib_map_button(i))) {
+            if (IsGamepadButtonDown(device, nk_gamepad_raylib_map_button(i))) {
                 nk_gamepad_button(gamepads, num, (enum nk_gamepad_button)i, nk_true);
             }
         }
 
         /* raylib reports the triggers as -1..1, where -1 is released, so remap them to 0..1 */
-        leftTrigger  = (GetGamepadAxisMovement(num, GAMEPAD_AXIS_LEFT_TRIGGER)  + 1.0f) * 0.5f;
-        rightTrigger = (GetGamepadAxisMovement(num, GAMEPAD_AXIS_RIGHT_TRIGGER) + 1.0f) * 0.5f;
+        leftTrigger  = (GetGamepadAxisMovement(device, GAMEPAD_AXIS_LEFT_TRIGGER)  + 1.0f) * 0.5f;
+        rightTrigger = (GetGamepadAxisMovement(device, GAMEPAD_AXIS_RIGHT_TRIGGER) + 1.0f) * 0.5f;
 
         /* Axes: raylib sticks are -1..1 */
-        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X,       GetGamepadAxisMovement(num, GAMEPAD_AXIS_LEFT_X));
-        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_Y,       GetGamepadAxisMovement(num, GAMEPAD_AXIS_LEFT_Y));
-        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_X,      GetGamepadAxisMovement(num, GAMEPAD_AXIS_RIGHT_X));
-        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_Y,      GetGamepadAxisMovement(num, GAMEPAD_AXIS_RIGHT_Y));
+        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X,       GetGamepadAxisMovement(device, GAMEPAD_AXIS_LEFT_X));
+        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_Y,       GetGamepadAxisMovement(device, GAMEPAD_AXIS_LEFT_Y));
+        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_X,      GetGamepadAxisMovement(device, GAMEPAD_AXIS_RIGHT_X));
+        nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_Y,      GetGamepadAxisMovement(device, GAMEPAD_AXIS_RIGHT_Y));
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_TRIGGER,  leftTrigger);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_TRIGGER, rightTrigger);
 
@@ -95,7 +133,11 @@ void nk_gamepad_raylib_update(struct nk_gamepads* gamepads, void* user_data) {
 const char* nk_gamepad_raylib_name(struct nk_gamepads* gamepads, int num, void* user_data) {
     const char* name;
     NK_UNUSED(user_data);
-    name = GetGamepadName(num);
+    if (gamepads->gamepads[num].data == NULL) {
+        return gamepads->gamepads[num].name;
+    }
+
+    name = GetGamepadName((int)(nk_ptr)gamepads->gamepads[num].data - 1);
     if (name == NULL || TextLength(name) == 0) {
         return gamepads->gamepads[num].name;
     }

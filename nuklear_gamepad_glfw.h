@@ -46,22 +46,43 @@ int nk_gamepad_glfw_map_button(int button) {
 
 void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
     GLFWgamepadstate state;
-    int num, i;
+    int num, i, jid, first_free;
     float leftTrigger, rightTrigger;
     NK_UNUSED(user_data);
     if (!gamepads) {
         return;
     }
 
-    for (num = 0; num < NK_GAMEPAD_MAX && num <= GLFW_JOYSTICK_LAST; num++) {
-        /* Make sure it's available. */
-        if (glfwJoystickIsGamepad(num) == GLFW_FALSE) {
+    /* Put newly connected gamepads in the first free slot. Each slot's data holds its joystick ID + 1, so NULL is free. */
+    for (jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; jid++) {
+        if (glfwJoystickIsGamepad(jid) == GLFW_FALSE) {
+            continue;
+        }
+        first_free = -1;
+        for (num = 0; num < NK_GAMEPAD_MAX; num++) {
+            if (gamepads->gamepads[num].data == (void*)(nk_ptr)(jid + 1)) {
+                first_free = -1;
+                break;
+            }
+            if (first_free < 0 && gamepads->gamepads[num].data == NULL) {
+                first_free = num;
+            }
+        }
+        if (first_free >= 0) {
+            gamepads->gamepads[first_free].data = (void*)(nk_ptr)(jid + 1);
+        }
+    }
+
+    for (num = 0; num < NK_GAMEPAD_MAX; num++) {
+        if (gamepads->gamepads[num].data == NULL) {
             nk_gamepad_set_available(gamepads, num, nk_false);
             continue;
         }
+        jid = (int)(nk_ptr)gamepads->gamepads[num].data - 1;
 
-        /* Grab the state. */
-        if (glfwGetGamepadState(num, &state) == GLFW_FALSE) {
+        /* Make sure it's still connected, and grab the state. */
+        if (glfwJoystickIsGamepad(jid) == GLFW_FALSE || glfwGetGamepadState(jid, &state) == GLFW_FALSE) {
+            gamepads->gamepads[num].data = NULL;
             nk_gamepad_set_available(gamepads, num, nk_false);
             continue;
         }
@@ -95,7 +116,11 @@ void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
 const char* nk_gamepad_glfw_name(struct nk_gamepads* gamepads, int num, void* user_data) {
     const char* name;
     NK_UNUSED(user_data);
-    name = glfwGetGamepadName(num);
+    if (gamepads->gamepads[num].data == NULL) {
+        return gamepads->gamepads[num].name;
+    }
+
+    name = glfwGetGamepadName((int)(nk_ptr)gamepads->gamepads[num].data - 1);
     if (name == NULL || name[0] == '\0') {
         return gamepads->gamepads[num].name;
     }
