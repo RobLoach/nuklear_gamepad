@@ -111,6 +111,7 @@ if (nk_gamepad_input_source_supports(&gamepads, NK_GAMEPAD_CAP_AXES)) {
 | `NK_GAMEPAD_NAME_SIZE` | Maximum string size of gamepad names. Defaults to `32` |
 | `NK_GAMEPAD_TRIGGER_THRESHOLD` | How far an analog trigger travels, from `0.0f` to `1.0f`, before it reports as L2/R2. Defaults to `0.5f` |
 | `NK_GAMEPAD_MOUSE_SENSITIVITY` | Pixels of mouse delta per frame to reach a full axis. Defaults to `12.0f` |
+| `NK_GAMEPAD_MOUSE_SCROLL_SENSITIVITY` | Wheel notches of scroll delta per frame to reach a full right stick axis. Defaults to `1.0f` |
 | `NK_GAMEPAD_MOUSE_DPAD_THRESHOLD` | Mouse axis magnitude at which D-pad buttons count as pressed. Defaults to `0.999f` |
 
 The library version is available through `NK_GAMEPAD_VERSION` (a string, like `"1.0.2"`), along with `NK_GAMEPAD_VERSION_MAJOR`, `NK_GAMEPAD_VERSION_MINOR` and `NK_GAMEPAD_VERSION_PATCH`.

@@ -8,6 +8,13 @@
 #define NK_GAMEPAD_MOUSE_SENSITIVITY 12.0f
 #endif
 
+#ifndef NK_GAMEPAD_MOUSE_SCROLL_SENSITIVITY
+/**
+ * Default scroll sensitivity: Wheel notches of scroll delta per frame to reach full axis.
+ */
+#define NK_GAMEPAD_MOUSE_SCROLL_SENSITIVITY 1.0f
+#endif
+
 #ifndef NK_GAMEPAD_MOUSE_DPAD_THRESHOLD
 /**
  * Axis magnitude at or beyond which D-pad buttons are considered pressed (0.0 to 1.0).
@@ -157,15 +164,9 @@ NK_API void nk_gamepad_mouse_update(struct nk_gamepads* gamepads, void* user_dat
     nk_gamepad_button(gamepads, 0, NK_GAMEPAD_BUTTON_UP,    up);
     nk_gamepad_button(gamepads, 0, NK_GAMEPAD_BUTTON_DOWN,  down);
 
-    /* Scroll maps to right stick axes */
-    dx = mouse->scroll_delta.x / sensitivity;
-    dy = mouse->scroll_delta.y / sensitivity;
-    if (dx >  1.0f) dx =  1.0f;
-    if (dx < -1.0f) dx = -1.0f;
-    if (dy >  1.0f) dy =  1.0f;
-    if (dy < -1.0f) dy = -1.0f;
-    nk_gamepad_axis(gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X, dx);
-    nk_gamepad_axis(gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y, dy);
+    /* Scroll maps to right stick axes, clamped by nk_gamepad_axis(). Wheel-up is positive in Nuklear but up is negative on a stick. */
+    nk_gamepad_axis(gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X, mouse->scroll_delta.x / NK_GAMEPAD_MOUSE_SCROLL_SENSITIVITY);
+    nk_gamepad_axis(gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y, -mouse->scroll_delta.y / NK_GAMEPAD_MOUSE_SCROLL_SENSITIVITY);
 }
 
 NK_API void nk_gamepad_mouse_map_init(struct nk_gamepad_mouse_map* map) {

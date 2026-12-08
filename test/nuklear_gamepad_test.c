@@ -359,6 +359,41 @@ int main() {
         gamepads.ctx->input.mouse.delta.y = 0.0f;
     }
 
+    /* nk_gamepad_mouse: scroll maps to the right stick, wheel-up as stick up */
+    printf("nk_gamepad_mouse scroll\n");
+    {
+        nk_gamepad_update(&gamepads);
+        gamepads.ctx->input.mouse.delta.x = 0.0f;
+        gamepads.ctx->input.mouse.delta.y = 0.0f;
+
+        /* One notch up */
+        gamepads.ctx->input.mouse.scroll_delta.x = 0.0f;
+        gamepads.ctx->input.mouse.scroll_delta.y = 1.0f;
+        nk_gamepad_mouse_update(&gamepads, NULL);
+        assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y) == -1.0f);
+        assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X) == 0.0f);
+
+        /* One notch down */
+        gamepads.ctx->input.mouse.scroll_delta.y = -1.0f;
+        nk_gamepad_mouse_update(&gamepads, NULL);
+        assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y) == 1.0f);
+
+        /* Horizontal scroll */
+        gamepads.ctx->input.mouse.scroll_delta.x = 1.0f;
+        gamepads.ctx->input.mouse.scroll_delta.y = 0.0f;
+        nk_gamepad_mouse_update(&gamepads, NULL);
+        assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X) == 1.0f);
+        assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y) == 0.0f);
+
+        /* Multiple notches are clamped to a full deflection */
+        gamepads.ctx->input.mouse.scroll_delta.x = -3.0f;
+        nk_gamepad_mouse_update(&gamepads, NULL);
+        assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X) == -1.0f);
+
+        gamepads.ctx->input.mouse.scroll_delta.x = 0.0f;
+        gamepads.ctx->input.mouse.scroll_delta.y = 0.0f;
+    }
+
     /* nk_gamepad_axis() / nk_gamepad_get_axis() */
     printf("nk_gamepad_axis()\n");
     nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X, 0.75f);
