@@ -441,9 +441,18 @@ NK_API struct nk_gamepad_input_source* nk_gamepad_input_source(struct nk_gamepad
 /**
  * Set the input source of the gamepad system.
  *
+ * The gamepad system must already be initialized. The old input source is freed before the new one
+ * is initialized, and button and axis state is carried over to the gamepads that are still available.
+ *
+ * If the new input source fails to initialize, the previous input source is re-initialized and its
+ * state restored. If that also fails, the gamepad system falls back to the "none" input source, so
+ * that its context and callbacks remain valid.
+ *
  * @param gamepads The associated gamepad system.
  * @param input_source The input source to set.
  * @return True if the input source was set, false otherwise.
+ *
+ * @see nk_gamepad_none_input_source()
  */
 NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct nk_gamepad_input_source input_source);
 
@@ -1005,6 +1014,7 @@ NK_API nk_bool nk_gamepad_is_available(struct nk_gamepads* gamepads, int num) {
 
 NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct nk_gamepad_input_source input_source) {
     int i;
+    nk_bool result = nk_true;
     struct nk_gamepads old_gamepads;
     if (gamepads == NULL) {
         return nk_false;
@@ -1016,8 +1026,11 @@ NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct 
 
     /* Initialize the new input source, restoring the previous one if it fails. */
     if (nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, input_source) == nk_false) {
-        nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, old_gamepads.input_source);
-        return nk_false;
+        result = nk_false;
+        if (nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, old_gamepads.input_source) == nk_false) {
+            /* The previous source failed too, so fall back to the none source to stay usable. */
+            nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, nk_gamepad_none_input_source(NULL));
+        }
     }
 
     /* Copy button and axis state over to the gamepads that are still available. */
@@ -1030,7 +1043,7 @@ NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct 
         NK_MEMCPY(gamepads->gamepads[i].axes, old_gamepads.gamepads[i].axes, sizeof(gamepads->gamepads[i].axes));
     }
 
-    return nk_true;
+    return result;
 }
 
 NK_API nk_bool nk_gamepad_input_source_supports(struct nk_gamepads* gamepads, unsigned int capabilities) {

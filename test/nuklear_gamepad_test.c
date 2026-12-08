@@ -44,6 +44,18 @@ static nk_bool test_source_init_fail(struct nk_gamepads* gamepads, void* user_da
     return nk_false;
 }
 
+/* A custom input source that only initializes while it is allowed to. */
+static nk_bool test_source_allowed = nk_true;
+
+static nk_bool test_source_init_flaky(struct nk_gamepads* gamepads, void* user_data) {
+    NK_UNUSED(user_data);
+    if (test_source_allowed == nk_false) {
+        return nk_false;
+    }
+    nk_gamepad_set_available(gamepads, 0, nk_true);
+    return nk_true;
+}
+
 int main() {
     struct nk_context ctx;
     struct nk_gamepads gamepads;
@@ -433,8 +445,41 @@ int main() {
         NK_ASSERT(switch_gamepads.input_source.init == test_source_init);
         NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, 0) == nk_true);
 
+        /* Held button and axis state survives a failed switch. */
+        NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
+        NK_ASSERT(nk_gamepad_get_axis(&switch_gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.5f);
+
         nk_gamepad_free(&switch_gamepads);
         NK_ASSERT(test_source_live == 0);
+    }
+
+    /* When both the new and the previous source fail, fall back to the none source. */
+    {
+        struct nk_gamepads switch_gamepads;
+        struct nk_gamepad_input_source flaky_source;
+        struct nk_gamepad_input_source fail_source;
+        nk_zero(&flaky_source, sizeof(flaky_source));
+        flaky_source.init = test_source_init_flaky;
+        nk_zero(&fail_source, sizeof(fail_source));
+        fail_source.init = test_source_init_fail;
+
+        test_source_allowed = nk_true;
+        NK_ASSERT(nk_gamepad_init_with_source(&switch_gamepads, &ctx, flaky_source) == nk_true);
+        NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, 0) == nk_true);
+
+        test_source_allowed = nk_false;
+        NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, fail_source) == nk_false);
+        NK_ASSERT(switch_gamepads.ctx == &ctx);
+        NK_ASSERT(switch_gamepads.input_source.id == NK_GAMEPAD_INPUT_SOURCE_NONE);
+        NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, -1) == nk_false);
+
+        /* The struct is still usable. */
+        nk_gamepad_update(&switch_gamepads);
+        NK_ASSERT(strcmp(switch_gamepads.gamepads[0].name, "Controller 1") == 0);
+        test_source_allowed = nk_true;
+        NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, flaky_source) == nk_true);
+        NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, 0) == nk_true);
+        nk_gamepad_free(&switch_gamepads);
     }
 
     printf("nk_gamepad_free()\n");
