@@ -615,16 +615,23 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
     gamepads->input_source = input_source;
 
     /* Set the default state for all gamepads. */
+    const char* name_prefix = NK_GAMEPAD_NAME_PREFIX;
+    int name_prefix_len = nk_strlen(name_prefix);
     for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
-        /* Name */
-        int j;
-        const char* name_prefix = NK_GAMEPAD_NAME_PREFIX;
-        for (j = 0; j < nk_strlen(name_prefix); j++) {
-            gamepads->gamepads[i].name[j] = name_prefix[j];
+        /* Name, truncated to fit within NK_GAMEPAD_NAME_SIZE. */
+        int len = 0;
+        char number[24];
+        char* name = gamepads->gamepads[i].name;
+        for (int j = 0; j < name_prefix_len && len < NK_GAMEPAD_NAME_SIZE - 1; j++) {
+            name[len++] = name_prefix[j];
         }
 
         /* Add the # of the controller to the name. */
-        nk_itoa(&gamepads->gamepads[i].name[j], (long)(i + 1));
+        nk_itoa(number, (long)(i + 1));
+        for (int j = 0; number[j] != '\0' && len < NK_GAMEPAD_NAME_SIZE - 1; j++) {
+            name[len++] = number[j];
+        }
+        name[len] = '\0';
     }
 
     /* Run the init() callback, or update() if it's not available. */
