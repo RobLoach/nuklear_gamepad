@@ -56,7 +56,7 @@ static nk_bool test_source_init_flaky(struct nk_gamepads* gamepads, void* user_d
     return nk_true;
 }
 
-int main() {
+int main(void) {
     struct nk_context ctx;
     struct nk_gamepads gamepads;
     NK_UNUSED(nk_inv_sqrt); /* Small fix for unused function */
@@ -183,11 +183,11 @@ int main() {
 
     /* keyboard: F-key and Alt names */
     {
-        struct nk_gamepad_keyboard_map fmap;
+        struct nk_gamepad_keyboard_map fmap = {
+            .keys[NK_GAMEPAD_BUTTON_A] = NK_KEY_F5,
+            .keys[NK_GAMEPAD_BUTTON_B] = NK_KEY_ALT,
+        };
         struct nk_gamepads kbd_gamepads;
-        nk_zero(&fmap, sizeof(fmap));
-        fmap.keys[NK_GAMEPAD_BUTTON_A] = NK_KEY_F5;
-        fmap.keys[NK_GAMEPAD_BUTTON_B] = NK_KEY_ALT;
         nk_gamepad_init_with_source(&kbd_gamepads, &ctx, nk_gamepad_keyboard_input_source(&fmap));
         NK_ASSERT(strcmp(nk_gamepad_button_name(&kbd_gamepads, NK_GAMEPAD_BUTTON_A), "F5") == 0);
         NK_ASSERT(strcmp(nk_gamepad_button_name(&kbd_gamepads, NK_GAMEPAD_BUTTON_B), "Alt") == 0);
@@ -250,13 +250,9 @@ int main() {
     /* nk_gamepad_mouse D-pad threshold */
     printf("nk_gamepad_mouse D-pad threshold\n");
     {
-        struct nk_gamepad_mouse_map map;
-        int j;
-
         /* Custom map: default sensitivity, no button bindings */
-        nk_zero(&map, sizeof(map));
-        map.sensitivity = NK_GAMEPAD_MOUSE_SENSITIVITY;
-        for (j = 0; j < NK_BUTTON_MAX; j++) {
+        struct nk_gamepad_mouse_map map = { .sensitivity = NK_GAMEPAD_MOUSE_SENSITIVITY };
+        for (int j = 0; j < NK_BUTTON_MAX; j++) {
             map.buttons[j] = NK_GAMEPAD_BUTTON_INVALID;
         }
 
@@ -297,16 +293,14 @@ int main() {
     /* nk_gamepad_mouse zero-initialized map falls back to default sensitivity */
     printf("nk_gamepad_mouse zero-initialized map\n");
     {
-        struct nk_gamepad_mouse_map zmap;
-        float ax, ay;
-        nk_zero(&zmap, sizeof(zmap));
+        struct nk_gamepad_mouse_map zmap = {0};
 
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = NK_GAMEPAD_MOUSE_SENSITIVITY * 0.5f;
         gamepads.ctx->input.mouse.delta.y = -NK_GAMEPAD_MOUSE_SENSITIVITY;
         nk_gamepad_mouse_update(&gamepads, &zmap);
-        ax = nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X);
-        ay = nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_Y);
+        float ax = nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X);
+        float ay = nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_Y);
         /* ax == ax rejects NaN without requiring math.h */
         assert(ax == ax && ay == ay);
         assert(ax == 0.5f);
@@ -486,13 +480,8 @@ int main() {
     printf("nk_gamepad_set_input_source()\n");
     {
         struct nk_gamepads switch_gamepads;
-        struct nk_gamepad_input_source test_source;
-        struct nk_gamepad_input_source fail_source;
-        nk_zero(&test_source, sizeof(test_source));
-        test_source.init = test_source_init;
-        test_source.free = test_source_free;
-        nk_zero(&fail_source, sizeof(fail_source));
-        fail_source.init = test_source_init_fail;
+        struct nk_gamepad_input_source test_source = { .init = test_source_init, .free = test_source_free };
+        struct nk_gamepad_input_source fail_source = { .init = test_source_init_fail };
 
         NK_ASSERT(nk_gamepad_set_input_source(NULL, test_source) == nk_false);
 
@@ -537,12 +526,8 @@ int main() {
     /* When both the new and the previous source fail, fall back to the none source. */
     {
         struct nk_gamepads switch_gamepads;
-        struct nk_gamepad_input_source flaky_source;
-        struct nk_gamepad_input_source fail_source;
-        nk_zero(&flaky_source, sizeof(flaky_source));
-        flaky_source.init = test_source_init_flaky;
-        nk_zero(&fail_source, sizeof(fail_source));
-        fail_source.init = test_source_init_fail;
+        struct nk_gamepad_input_source flaky_source = { .init = test_source_init_flaky };
+        struct nk_gamepad_input_source fail_source = { .init = test_source_init_fail };
 
         test_source_allowed = nk_true;
         NK_ASSERT(nk_gamepad_init_with_source(&switch_gamepads, &ctx, flaky_source) == nk_true);

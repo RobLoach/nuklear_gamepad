@@ -34,8 +34,7 @@ NK_API void nk_gamepad_sdl_handle_event(struct nk_gamepads* gamepads, SDL_Event 
             if (SDL_IsGameController(which)) {
                 SDL_JoystickID instance_id = SDL_JoystickGetDeviceInstanceID(which);
                 int first_free = -1;
-                int i;
-                for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+                for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
                     if (gamepads->gamepads[i].data != NULL &&
                         SDL_JoystickInstanceID(SDL_GameControllerGetJoystick((SDL_GameController*)gamepads->gamepads[i].data)) == instance_id) {
                         first_free = -1;
@@ -57,8 +56,7 @@ NK_API void nk_gamepad_sdl_handle_event(struct nk_gamepads* gamepads, SDL_Event 
         }
         case SDL_CONTROLLERDEVICEREMOVED: {
             /* For SDL_CONTROLLERDEVICEREMOVED, cdevice.which is a joystick instance id. */
-            int i;
-            for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+            for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
                 if (gamepads->gamepads[i].data != NULL &&
                     SDL_JoystickInstanceID(SDL_GameControllerGetJoystick((SDL_GameController*)gamepads->gamepads[i].data)) == event->cdevice.which) {
                     SDL_GameControllerClose((SDL_GameController*)gamepads->gamepads[i].data);
@@ -73,13 +71,12 @@ NK_API void nk_gamepad_sdl_handle_event(struct nk_gamepads* gamepads, SDL_Event 
 }
 
 NK_API nk_bool nk_gamepad_sdl_init(struct nk_gamepads* gamepads, void* user_data) {
-    int i;
     NK_UNUSED(user_data);
     if (gamepads == NULL) {
         return nk_false;
     }
 
-    for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         if (SDL_IsGameController(i)) {
             SDL_GameController* controller = SDL_GameControllerOpen(i);
             if (controller != NULL) {
@@ -97,13 +94,12 @@ NK_API nk_bool nk_gamepad_sdl_init(struct nk_gamepads* gamepads, void* user_data
 }
 
 NK_API void nk_gamepad_sdl_free(struct nk_gamepads* gamepads, void* user_data) {
-    int i;
     NK_UNUSED(user_data);
     if (!gamepads) {
         return;
     }
 
-    for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         if (gamepads->gamepads[i].data != NULL) {
             SDL_GameControllerClose((SDL_GameController*)gamepads->gamepads[i].data);
             gamepads->gamepads[i].data = NULL;
@@ -112,7 +108,13 @@ NK_API void nk_gamepad_sdl_free(struct nk_gamepads* gamepads, void* user_data) {
     }
 }
 
-SDL_GameControllerButton nk_gamepad_sdl_map_button(int button) {
+/**
+ * Map an nk_gamepad_button value to the corresponding SDL_GameControllerButton.
+ *
+ * @return The SDL button, or SDL_CONTROLLER_BUTTON_INVALID if it has no SDL equivalent.
+ * @internal
+ */
+static SDL_GameControllerButton nk_gamepad_sdl_map_button(int button) {
     switch (button) {
         case NK_GAMEPAD_BUTTON_UP: return SDL_CONTROLLER_BUTTON_DPAD_UP;
         case NK_GAMEPAD_BUTTON_DOWN: return SDL_CONTROLLER_BUTTON_DPAD_DOWN;
@@ -134,17 +136,13 @@ SDL_GameControllerButton nk_gamepad_sdl_map_button(int button) {
 }
 
 NK_API void nk_gamepad_sdl_update(struct nk_gamepads* gamepads, void* user_data) {
-    int num;
-    int i;
-    float leftTrigger, rightTrigger;
-    SDL_GameController* controller;
     NK_UNUSED(user_data);
-    for (num = 0; num < NK_GAMEPAD_MAX; num++) {
+    for (int num = 0; num < NK_GAMEPAD_MAX; num++) {
         if (gamepads->gamepads[num].data == NULL) {
             continue;
         }
 
-        controller = (SDL_GameController*)gamepads->gamepads[num].data;
+        SDL_GameController* controller = (SDL_GameController*)gamepads->gamepads[num].data;
 
         /* Check to make sure it's still attached. */
         if (SDL_GameControllerGetAttached(controller) == SDL_FALSE) {
@@ -154,15 +152,15 @@ NK_API void nk_gamepad_sdl_update(struct nk_gamepads* gamepads, void* user_data)
             continue;
         }
 
-        for (i = NK_GAMEPAD_BUTTON_FIRST; i < NK_GAMEPAD_BUTTON_LAST; i++) {
+        for (int i = NK_GAMEPAD_BUTTON_FIRST; i < NK_GAMEPAD_BUTTON_LAST; i++) {
             if (SDL_GameControllerGetButton(controller, nk_gamepad_sdl_map_button(i))) {
                 nk_gamepad_button(gamepads, num, (enum nk_gamepad_button)i, nk_true);
             }
         }
 
         /* SDL reports the triggers as 0..32767, where 0 is released */
-        leftTrigger  = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_TRIGGERLEFT) / 32767.0f;
-        rightTrigger = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) / 32767.0f;
+        float leftTrigger  = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_TRIGGERLEFT) / 32767.0f;
+        float rightTrigger = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) / 32767.0f;
 
         /* Axes: SDL returns Sint16 in range -32768..32767 (sticks) */
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X, SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTX) / 32767.0f);
@@ -179,13 +177,12 @@ NK_API void nk_gamepad_sdl_update(struct nk_gamepads* gamepads, void* user_data)
 }
 
 NK_API const char* nk_gamepad_sdl_name(struct nk_gamepads* gamepads, int num, void* user_data) {
-    const char* name;
     NK_UNUSED(user_data);
     if (gamepads->gamepads[num].data == NULL) {
         return NULL;
     }
 
-    name = SDL_GameControllerName((SDL_GameController*)gamepads->gamepads[num].data);
+    const char* name = SDL_GameControllerName((SDL_GameController*)gamepads->gamepads[num].data);
     if (name == NULL || name[0] == '\0') {
         return gamepads->gamepads[num].name;
     }
@@ -194,17 +191,18 @@ NK_API const char* nk_gamepad_sdl_name(struct nk_gamepads* gamepads, int num, vo
 }
 
 NK_API struct nk_gamepad_input_source nk_gamepad_sdl_input_source(void* user_data) {
-    struct nk_gamepad_input_source source;
-    source.user_data = user_data;
-    source.init = &nk_gamepad_sdl_init;
-    source.update = &nk_gamepad_sdl_update;
-    source.free = &nk_gamepad_sdl_free;
-    source.name = &nk_gamepad_sdl_name;
-    source.button_name = NULL;
-    source.axis_name = NULL;
-    source.input_source_name = "SDL";
-    source.id = NK_GAMEPAD_INPUT_SOURCE_SDL;
-    source.capabilities = NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_HOTPLUG;
+    struct nk_gamepad_input_source source = {
+        .user_data = user_data,
+        .init = &nk_gamepad_sdl_init,
+        .update = &nk_gamepad_sdl_update,
+        .free = &nk_gamepad_sdl_free,
+        .name = &nk_gamepad_sdl_name,
+        .button_name = NULL,
+        .axis_name = NULL,
+        .input_source_name = "SDL",
+        .id = NK_GAMEPAD_INPUT_SOURCE_SDL,
+        .capabilities = NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_HOTPLUG,
+    };
     return source;
 }
 

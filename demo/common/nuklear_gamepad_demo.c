@@ -3,7 +3,7 @@
  * @brief Common demo functionality for nuklear_gamepad.
  */
 
-void nuklear_gamepad_button_style(struct nk_context* ctx, struct nk_gamepads* gamepads, int num, enum nk_gamepad_button button) {
+static void nuklear_gamepad_button_style(struct nk_context* ctx, struct nk_gamepads* gamepads, int num, enum nk_gamepad_button button) {
     /* Apply a style to the button if it is pressed. */
     if (nk_gamepad_is_button_down(gamepads, num, button)) {
         nk_widget_disable_begin(ctx);
@@ -16,7 +16,6 @@ void nuklear_gamepad_button_style(struct nk_context* ctx, struct nk_gamepads* ga
 void nuklear_gamepad_demo(struct nk_context* ctx, struct nk_gamepads* gamepads, void* user_data) {
     int padding = 25;
     int count = 0;
-    int i;
 
     /* Switch Gamepad Input Source */
     if (nk_begin(ctx, "Source", nk_rect(WINDOW_WIDTH - 200, 0, 200, 200), NK_WINDOW_MINIMIZABLE | NK_WINDOW_NO_SCROLLBAR | NK_WINDOW_MOVABLE | NK_WINDOW_BORDER | NK_WINDOW_TITLE)) {
@@ -42,19 +41,16 @@ void nuklear_gamepad_demo(struct nk_context* ctx, struct nk_gamepads* gamepads, 
     nk_end(ctx);
 
     /* Make a window for each gamepad */
-    for (i = 0; i < nk_gamepad_count(gamepads); i++) {
-        struct nk_rect window_bounds;
-        char name[32];
+    for (int i = 0; i < nk_gamepad_count(gamepads); i++) {
         if (nk_gamepad_is_available(gamepads, i) == nk_false) {
             continue;
         }
         count++;
 
         /* Make a unique name for the window. */
-        name[0] = i + 95;
-        name[1] = '\0';
+        char name[] = { (char)(i + 95), '\0' };
 
-        window_bounds = nk_rect(
+        struct nk_rect window_bounds = nk_rect(
             padding + (padding * i * 5), padding + (padding * i * 5),
             WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 - padding * 2);
 

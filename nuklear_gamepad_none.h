@@ -25,17 +25,18 @@ extern "C" {
 #endif
 
 NK_API struct nk_gamepad_input_source nk_gamepad_none_input_source(void* user_data) {
-    struct nk_gamepad_input_source source;
-    source.user_data = user_data;
-    source.init = NULL;
-    source.update = NULL;
-    source.free = NULL;
-    source.name = NULL;
-    source.button_name = NULL;
-    source.axis_name = NULL;
-    source.input_source_name = "None";
-    source.id = NK_GAMEPAD_INPUT_SOURCE_NONE;
-    source.capabilities = 0;
+    struct nk_gamepad_input_source source = {
+        .user_data = user_data,
+        .init = NULL,
+        .update = NULL,
+        .free = NULL,
+        .name = NULL,
+        .button_name = NULL,
+        .axis_name = NULL,
+        .input_source_name = "None",
+        .id = NK_GAMEPAD_INPUT_SOURCE_NONE,
+        .capabilities = 0,
+    };
     return source;
 }
 

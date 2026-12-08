@@ -34,7 +34,7 @@
 #include "../common/nuklear_gamepad_demo.c"
 
 /* Custom mapping to swap A and B. */
-SDL_GameControllerButton custom_sdl_map_button(int button) {
+static SDL_GameControllerButton custom_sdl_map_button(int button) {
     switch (button) {
         case NK_GAMEPAD_BUTTON_UP: return SDL_CONTROLLER_BUTTON_DPAD_UP;
         case NK_GAMEPAD_BUTTON_DOWN: return SDL_CONTROLLER_BUTTON_DPAD_DOWN;
@@ -53,7 +53,7 @@ SDL_GameControllerButton custom_sdl_map_button(int button) {
 }
 
 /* Uses custom_sdl_map_button to switch A and B. */
-void custom_sdl_update(struct nk_gamepads* gamepads, void* user_data) {
+static void custom_sdl_update(struct nk_gamepads* gamepads, void* user_data) {
     NK_UNUSED(user_data);
     for (int num = 0; num < NK_GAMEPAD_MAX; num++) {
         if (gamepads->gamepads[num].data == NULL) {

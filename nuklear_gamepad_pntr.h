@@ -22,7 +22,13 @@ NK_API struct nk_gamepad_input_source nk_gamepad_pntr_input_source(void* user_da
 extern "C" {
 #endif
 
-int nk_gamepad_pntr_map_button(int button) {
+/**
+ * Map an nk_gamepad_button value to the corresponding pntr_app_gamepad_button.
+ *
+ * @return The pntr button, or PNTR_APP_GAMEPAD_BUTTON_UNKNOWN if it has no pntr equivalent.
+ * @internal
+ */
+static int nk_gamepad_pntr_map_button(int button) {
     switch (button) {
         case NK_GAMEPAD_BUTTON_UP: return PNTR_APP_GAMEPAD_BUTTON_UP;
         case NK_GAMEPAD_BUTTON_DOWN: return PNTR_APP_GAMEPAD_BUTTON_DOWN;
@@ -45,18 +51,18 @@ int nk_gamepad_pntr_map_button(int button) {
     }
 }
 
-void nk_gamepad_pntr_update(struct nk_gamepads* gamepads, void* user_data) {
-    pntr_app* app;
+NK_API void nk_gamepad_pntr_update(struct nk_gamepads* gamepads, void* user_data) {
+    NK_UNUSED(user_data);
     if (!gamepads || !gamepads->input_source.user_data) {
         return;
     }
 
-    app = (pntr_app*)gamepads->input_source.user_data;
+    pntr_app* app = (pntr_app*)gamepads->input_source.user_data;
 
     for (int num = 0; num < NK_GAMEPAD_MAX && num < PNTR_APP_MAX_GAMEPADS; num++) {
-        // pntr has no gamepad connect/disconnect events, so detect availability
-        // via button presses (state transitions). Once detected, the gamepad
-        // stays available since there is no way to detect disconnection.
+        /* pntr has no gamepad connect/disconnect events, so detect availability
+         * via button presses (state transitions). Once detected, the gamepad
+         * stays available since there is no way to detect disconnection. */
         if (!gamepads->gamepads[num].available) {
             if ((app->gamepadButtonState[num] & ~app->gamepadButtonStatePrevious[num]) == 0) {
                 continue;
@@ -70,7 +76,7 @@ void nk_gamepad_pntr_update(struct nk_gamepads* gamepads, void* user_data) {
             }
         }
 
-        // TODO: Add gamepad axis to pntr
+        /* TODO: Add gamepad axis to pntr */
     }
 }
 

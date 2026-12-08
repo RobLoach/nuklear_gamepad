@@ -163,6 +163,12 @@ typedef const char *(*nk_gamepad_axis_name_fn)(struct nk_gamepads *gamepads, enu
  */
 typedef struct nk_gamepad_input_source (*nk_gamepad_input_source_fn)(void* user_data);
 
+/**
+ * Describes an input source and its callbacks.
+ *
+ * Input sources build this with designated initializers. List every member,
+ * in declaration order, so that the headers also compile cleanly as C++20.
+ */
 struct nk_gamepad_input_source {
     void* user_data;
     nk_gamepad_init_fn init;
@@ -599,7 +605,6 @@ NK_API nk_bool nk_gamepad_init(struct nk_gamepads* gamepads, struct nk_context* 
 }
 
 NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct nk_context* ctx, struct nk_gamepad_input_source input_source) {
-    int i;
     if (gamepads == NULL) {
         return nk_false;
     }
@@ -610,7 +615,7 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
     gamepads->input_source = input_source;
 
     /* Set the default state for all gamepads. */
-    for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         /* Name */
         int j;
         const char* name_prefix = NK_GAMEPAD_NAME_PREFIX;
@@ -634,7 +639,7 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
     }
 
     /* Set all the states as the same as their previous states so that they don't trigger any events. */
-    for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         gamepads->gamepads[i].buttons_prev = gamepads->gamepads[i].buttons;
     }
 
@@ -689,13 +694,12 @@ NK_API void nk_gamepad_axis(struct nk_gamepads* gamepads, int num, enum nk_gamep
 }
 
 NK_API float nk_gamepad_get_axis(struct nk_gamepads* gamepads, int num, enum nk_gamepad_axis axis) {
-    int i;
     if (gamepads == NULL || axis < 0 || axis >= NK_GAMEPAD_AXIS_LAST) {
         return 0.0f;
     }
 
     if (num < 0) {
-        for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+        for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
             if (gamepads->gamepads[i].available && gamepads->gamepads[i].axes[axis] != 0.0f) {
                 return gamepads->gamepads[i].axes[axis];
             }
@@ -711,12 +715,11 @@ NK_API float nk_gamepad_get_axis(struct nk_gamepads* gamepads, int num, enum nk_
 }
 
 NK_API void nk_gamepad_update(struct nk_gamepads* gamepads) {
-    int i;
     if (gamepads == NULL) {
         return;
     }
 
-    for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         if (gamepads->gamepads[i].available == nk_false) {
             continue;
         }
@@ -847,7 +850,6 @@ NK_API struct nk_gamepad_input_source* nk_gamepad_input_source(struct nk_gamepad
 }
 
 NK_API nk_bool nk_gamepad_any_button_pressed(struct nk_gamepads* gamepads, int num, int* out_num, enum nk_gamepad_button* out_button) {
-    int button;
     if (gamepads == NULL || num >= NK_GAMEPAD_MAX) {
         return nk_false;
     }
@@ -866,7 +868,7 @@ NK_API nk_bool nk_gamepad_any_button_pressed(struct nk_gamepads* gamepads, int n
         return nk_false;
     }
 
-    for (button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
+    for (int button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
         if (nk_gamepad_is_button_pressed(gamepads, num, (enum nk_gamepad_button)button)) {
             if (out_num != NULL) {
                 *out_num = num;
@@ -882,7 +884,6 @@ NK_API nk_bool nk_gamepad_any_button_pressed(struct nk_gamepads* gamepads, int n
 }
 
 NK_API nk_bool nk_gamepad_any_button_released(struct nk_gamepads* gamepads, int num, int* out_num, enum nk_gamepad_button* out_button) {
-    int button;
     if (gamepads == NULL || num >= NK_GAMEPAD_MAX) {
         return nk_false;
     }
@@ -901,7 +902,7 @@ NK_API nk_bool nk_gamepad_any_button_released(struct nk_gamepads* gamepads, int 
         return nk_false;
     }
 
-    for (button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
+    for (int button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
         if (nk_gamepad_is_button_released(gamepads, num, (enum nk_gamepad_button)button)) {
             if (out_num != NULL) {
                 *out_num = num;
@@ -917,7 +918,6 @@ NK_API nk_bool nk_gamepad_any_button_released(struct nk_gamepads* gamepads, int 
 }
 
 NK_API nk_bool nk_gamepad_any_button_down(struct nk_gamepads* gamepads, int num, int* out_num, enum nk_gamepad_button* out_button) {
-    int button;
     if (gamepads == NULL || num >= NK_GAMEPAD_MAX) {
         return nk_false;
     }
@@ -935,7 +935,7 @@ NK_API nk_bool nk_gamepad_any_button_down(struct nk_gamepads* gamepads, int num,
         return nk_false;
     }
 
-    for (button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
+    for (int button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
         if (nk_gamepad_is_button_down(gamepads, num, (enum nk_gamepad_button)button)) {
             if (out_num != NULL) {
                 *out_num = num;
@@ -1013,18 +1013,17 @@ NK_API nk_bool nk_gamepad_is_available(struct nk_gamepads* gamepads, int num) {
 }
 
 NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct nk_gamepad_input_source input_source) {
-    int i;
-    nk_bool result = nk_true;
-    struct nk_gamepads old_gamepads;
     if (gamepads == NULL) {
         return nk_false;
     }
 
     /* Keep the old state, and free the old input source before initializing the new one. */
+    struct nk_gamepads old_gamepads;
     NK_MEMCPY(&old_gamepads, gamepads, sizeof(struct nk_gamepads));
     nk_gamepad_free(gamepads);
 
     /* Initialize the new input source, restoring the previous one if it fails. */
+    nk_bool result = nk_true;
     if (nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, input_source) == nk_false) {
         result = nk_false;
         if (nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, old_gamepads.input_source) == nk_false) {
@@ -1034,7 +1033,7 @@ NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct 
     }
 
     /* Copy button and axis state over to the gamepads that are still available. */
-    for (i = 0; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         if (gamepads->gamepads[i].available == nk_false) {
             continue;
         }

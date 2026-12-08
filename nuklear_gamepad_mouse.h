@@ -112,25 +112,19 @@ extern "C" {
 static struct nk_gamepad_mouse_map nk_gamepad_mouse_map_default;
 
 NK_API void nk_gamepad_mouse_update(struct nk_gamepads* gamepads, void* user_data) {
-    int i;
-    struct nk_gamepad_mouse_map* map;
-    struct nk_mouse* mouse;
-    float dx, dy, sensitivity;
-    nk_bool up, down, left, right, pressed;
-
     if (gamepads == NULL || gamepads->ctx == NULL) {
         return;
     }
 
-    map = (user_data == NULL) ? &nk_gamepad_mouse_map_default : (struct nk_gamepad_mouse_map*)user_data;
-    mouse = &gamepads->ctx->input.mouse;
+    struct nk_gamepad_mouse_map* map = (user_data == NULL) ? &nk_gamepad_mouse_map_default : (struct nk_gamepad_mouse_map*)user_data;
+    struct nk_mouse* mouse = &gamepads->ctx->input.mouse;
 
     /* A zero-initialized user map has no sensitivity set; fall back to the default. */
-    sensitivity = (map->sensitivity == 0.0f) ? NK_GAMEPAD_MOUSE_SENSITIVITY : map->sensitivity;
+    float sensitivity = (map->sensitivity == 0.0f) ? NK_GAMEPAD_MOUSE_SENSITIVITY : map->sensitivity;
 
     /* Mouse delta maps to left stick axes */
-    dx = mouse->delta.x / sensitivity;
-    dy = mouse->delta.y / sensitivity;
+    float dx = mouse->delta.x / sensitivity;
+    float dy = mouse->delta.y / sensitivity;
     if (dx >  1.0f) dx =  1.0f;
     if (dx < -1.0f) dx = -1.0f;
     if (dy >  1.0f) dy =  1.0f;
@@ -139,14 +133,14 @@ NK_API void nk_gamepad_mouse_update(struct nk_gamepads* gamepads, void* user_dat
     nk_gamepad_axis(gamepads, 0, NK_GAMEPAD_AXIS_LEFT_Y, dy);
 
     /* When axis reaches threshold, consider it a D-Pad press. */
-    left  = dx <= -NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
-    right = dx >=  NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
-    up    = dy <= -NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
-    down  = dy >=  NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
+    nk_bool left  = dx <= -NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
+    nk_bool right = dx >=  NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
+    nk_bool up    = dy <= -NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
+    nk_bool down  = dy >=  NK_GAMEPAD_MOUSE_DPAD_THRESHOLD;
 
     /* Mouse buttons. D-pad mappings are combined with movement rather than overwritten by it. */
-    for (i = 0; i < NK_BUTTON_MAX; i++) {
-        pressed = nk_input_is_mouse_down(&gamepads->ctx->input, (enum nk_buttons)i);
+    for (int i = 0; i < NK_BUTTON_MAX; i++) {
+        nk_bool pressed = nk_input_is_mouse_down(&gamepads->ctx->input, (enum nk_buttons)i);
         switch (map->buttons[i]) {
             case NK_GAMEPAD_BUTTON_INVALID: break;
             case NK_GAMEPAD_BUTTON_UP:    up    = up    || pressed; break;
@@ -170,14 +164,13 @@ NK_API void nk_gamepad_mouse_update(struct nk_gamepads* gamepads, void* user_dat
 }
 
 NK_API void nk_gamepad_mouse_map_init(struct nk_gamepad_mouse_map* map) {
-    int i;
     if (map == NULL) {
         return;
     }
     map->sensitivity = NK_GAMEPAD_MOUSE_SENSITIVITY;
 
     /* Initialize all button slots to invalid. */
-    for (i = 0; i < NK_BUTTON_MAX; i++) {
+    for (int i = 0; i < NK_BUTTON_MAX; i++) {
         map->buttons[i] = NK_GAMEPAD_BUTTON_INVALID;
     }
 
@@ -191,7 +184,6 @@ NK_API void nk_gamepad_mouse_map_init(struct nk_gamepad_mouse_map* map) {
 }
 
 NK_API nk_bool nk_gamepad_mouse_init(struct nk_gamepads* gamepads, void* user_data) {
-    int i;
     if (gamepads == NULL) {
         return nk_false;
     }
@@ -199,7 +191,7 @@ NK_API nk_bool nk_gamepad_mouse_init(struct nk_gamepads* gamepads, void* user_da
 
     /* Only one mouse is available. */
     gamepads->gamepads[0].available = nk_true;
-    for (i = 1; i < NK_GAMEPAD_MAX; i++) {
+    for (int i = 1; i < NK_GAMEPAD_MAX; i++) {
         gamepads->gamepads[i].available = nk_false;
     }
 
@@ -210,8 +202,6 @@ NK_API nk_bool nk_gamepad_mouse_init(struct nk_gamepads* gamepads, void* user_da
 }
 
 NK_API const char* nk_gamepad_mouse_button_name(struct nk_gamepads* gamepads, enum nk_gamepad_button button, void* user_data) {
-    struct nk_gamepad_mouse_map* map;
-    int i;
     NK_UNUSED(gamepads);
 
     /* D-pad directions are driven by mouse movement, not button clicks. */
@@ -223,10 +213,10 @@ NK_API const char* nk_gamepad_mouse_button_name(struct nk_gamepads* gamepads, en
         default: break;
     }
 
-    map = (user_data == NULL) ? &nk_gamepad_mouse_map_default : (struct nk_gamepad_mouse_map*)user_data;
+    struct nk_gamepad_mouse_map* map = (user_data == NULL) ? &nk_gamepad_mouse_map_default : (struct nk_gamepad_mouse_map*)user_data;
 
     /* Reverse-lookup: find which nk_buttons maps to this gamepad button. */
-    for (i = 0; i < NK_BUTTON_MAX; i++) {
+    for (int i = 0; i < NK_BUTTON_MAX; i++) {
         if (map->buttons[i] != button) {
             continue;
         }
@@ -245,17 +235,18 @@ NK_API const char* nk_gamepad_mouse_button_name(struct nk_gamepads* gamepads, en
 }
 
 NK_API struct nk_gamepad_input_source nk_gamepad_mouse_input_source(void* user_data) {
-    struct nk_gamepad_input_source source;
-    source.user_data = user_data;
-    source.init = &nk_gamepad_mouse_init;
-    source.update = &nk_gamepad_mouse_update;
-    source.free = NULL;
-    source.name = &nk_gamepad_mouse_name;
-    source.button_name = &nk_gamepad_mouse_button_name;
-    source.axis_name = NULL;
-    source.input_source_name = "Mouse";
-    source.id = NK_GAMEPAD_INPUT_SOURCE_MOUSE;
-    source.capabilities = NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_BUTTON_NAMES;
+    struct nk_gamepad_input_source source = {
+        .user_data = user_data,
+        .init = &nk_gamepad_mouse_init,
+        .update = &nk_gamepad_mouse_update,
+        .free = NULL,
+        .name = &nk_gamepad_mouse_name,
+        .button_name = &nk_gamepad_mouse_button_name,
+        .axis_name = NULL,
+        .input_source_name = "Mouse",
+        .id = NK_GAMEPAD_INPUT_SOURCE_MOUSE,
+        .capabilities = NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_BUTTON_NAMES,
+    };
     return source;
 }
 

@@ -23,7 +23,13 @@ NK_API struct nk_gamepad_input_source nk_gamepad_glfw_input_source(void* user_da
 extern "C" {
 #endif
 
-int nk_gamepad_glfw_map_button(int button) {
+/**
+ * Map an nk_gamepad_button value to the corresponding GLFW gamepad button.
+ *
+ * @return The GLFW button, or -1 if it has no GLFW equivalent.
+ * @internal
+ */
+static int nk_gamepad_glfw_map_button(int button) {
     switch (button) {
         case NK_GAMEPAD_BUTTON_UP: return GLFW_GAMEPAD_BUTTON_DPAD_UP;
         case NK_GAMEPAD_BUTTON_DOWN: return GLFW_GAMEPAD_BUTTON_DPAD_DOWN;
@@ -44,22 +50,19 @@ int nk_gamepad_glfw_map_button(int button) {
     }
 }
 
-void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
-    GLFWgamepadstate state;
-    int num, i, jid, first_free;
-    float leftTrigger, rightTrigger;
+NK_API void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
     NK_UNUSED(user_data);
     if (!gamepads) {
         return;
     }
 
     /* Put newly connected gamepads in the first free slot. Each slot's data holds its joystick ID + 1, so NULL is free. */
-    for (jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; jid++) {
+    for (int jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; jid++) {
         if (glfwJoystickIsGamepad(jid) == GLFW_FALSE) {
             continue;
         }
-        first_free = -1;
-        for (num = 0; num < NK_GAMEPAD_MAX; num++) {
+        int first_free = -1;
+        for (int num = 0; num < NK_GAMEPAD_MAX; num++) {
             if (gamepads->gamepads[num].data == (void*)(nk_ptr)(jid + 1)) {
                 first_free = -1;
                 break;
@@ -73,14 +76,15 @@ void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
         }
     }
 
-    for (num = 0; num < NK_GAMEPAD_MAX; num++) {
+    for (int num = 0; num < NK_GAMEPAD_MAX; num++) {
         if (gamepads->gamepads[num].data == NULL) {
             nk_gamepad_set_available(gamepads, num, nk_false);
             continue;
         }
-        jid = (int)(nk_ptr)gamepads->gamepads[num].data - 1;
+        int jid = (int)(nk_ptr)gamepads->gamepads[num].data - 1;
 
         /* Make sure it's still connected, and grab the state. */
+        GLFWgamepadstate state;
         if (glfwJoystickIsGamepad(jid) == GLFW_FALSE || glfwGetGamepadState(jid, &state) == GLFW_FALSE) {
             gamepads->gamepads[num].data = NULL;
             nk_gamepad_set_available(gamepads, num, nk_false);
@@ -88,7 +92,7 @@ void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
         }
 
         gamepads->gamepads[num].available = nk_true;
-        for (i = NK_GAMEPAD_BUTTON_FIRST; i < NK_GAMEPAD_BUTTON_LAST; i++) {
+        for (int i = NK_GAMEPAD_BUTTON_FIRST; i < NK_GAMEPAD_BUTTON_LAST; i++) {
             int glfwButton = nk_gamepad_glfw_map_button(i);
             if (glfwButton >= 0 && state.buttons[glfwButton]) {
                 nk_gamepad_button(gamepads, num, (enum nk_gamepad_button)i, nk_true);
@@ -96,8 +100,8 @@ void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
         }
 
         /* GLFW reports the triggers as -1..1, where -1 is released, so remap them to 0..1 */
-        leftTrigger  = (state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER]  + 1.0f) * 0.5f;
-        rightTrigger = (state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] + 1.0f) * 0.5f;
+        float leftTrigger  = (state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER]  + 1.0f) * 0.5f;
+        float rightTrigger = (state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] + 1.0f) * 0.5f;
 
         /* Axes: GLFW sticks are -1..1 */
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X,       state.axes[GLFW_GAMEPAD_AXIS_LEFT_X]);
@@ -113,14 +117,13 @@ void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data) {
     }
 }
 
-const char* nk_gamepad_glfw_name(struct nk_gamepads* gamepads, int num, void* user_data) {
-    const char* name;
+NK_API const char* nk_gamepad_glfw_name(struct nk_gamepads* gamepads, int num, void* user_data) {
     NK_UNUSED(user_data);
     if (gamepads->gamepads[num].data == NULL) {
         return gamepads->gamepads[num].name;
     }
 
-    name = glfwGetGamepadName((int)(nk_ptr)gamepads->gamepads[num].data - 1);
+    const char* name = glfwGetGamepadName((int)(nk_ptr)gamepads->gamepads[num].data - 1);
     if (name == NULL || name[0] == '\0') {
         return gamepads->gamepads[num].name;
     }
@@ -129,17 +132,18 @@ const char* nk_gamepad_glfw_name(struct nk_gamepads* gamepads, int num, void* us
 }
 
 NK_API struct nk_gamepad_input_source nk_gamepad_glfw_input_source(void* user_data) {
-    struct nk_gamepad_input_source source;
-    source.user_data = user_data;
-    source.init = NULL;
-    source.update = &nk_gamepad_glfw_update;
-    source.free = NULL;
-    source.name = &nk_gamepad_glfw_name;
-    source.button_name = NULL;
-    source.axis_name = NULL;
-    source.input_source_name = "glfw";
-    source.id = NK_GAMEPAD_INPUT_SOURCE_GLFW;
-    source.capabilities = NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_HOTPLUG;
+    struct nk_gamepad_input_source source = {
+        .user_data = user_data,
+        .init = NULL,
+        .update = &nk_gamepad_glfw_update,
+        .free = NULL,
+        .name = &nk_gamepad_glfw_name,
+        .button_name = NULL,
+        .axis_name = NULL,
+        .input_source_name = "glfw",
+        .id = NK_GAMEPAD_INPUT_SOURCE_GLFW,
+        .capabilities = NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_HOTPLUG,
+    };
     return source;
 }
 

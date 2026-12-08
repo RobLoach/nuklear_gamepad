@@ -1,6 +1,6 @@
 # nuklear_gamepad
 
-Gamepad API for [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear).
+Gamepad API for [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear). Requires a C99 compiler.
 
 ![Screenshot](demo/common/nuklear_gamepad_demo.png)
 
