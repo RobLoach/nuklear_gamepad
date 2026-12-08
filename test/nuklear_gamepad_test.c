@@ -313,6 +313,52 @@ int main() {
         assert(ay == -1.0f);
     }
 
+    /* nk_gamepad_mouse_map_init() fills the map with the defaults */
+    printf("nk_gamepad_mouse_map_init()\n");
+    {
+        struct nk_gamepad_mouse_map imap;
+        nk_zero(&imap, sizeof(imap));
+        nk_gamepad_mouse_map_init(&imap);
+        assert(imap.sensitivity == NK_GAMEPAD_MOUSE_SENSITIVITY);
+        assert(imap.buttons[NK_BUTTON_LEFT]   == NK_GAMEPAD_BUTTON_A);
+        assert(imap.buttons[NK_BUTTON_RIGHT]  == NK_GAMEPAD_BUTTON_B);
+        assert(imap.buttons[NK_BUTTON_MIDDLE] == NK_GAMEPAD_BUTTON_X);
+        assert(imap.buttons[NK_BUTTON_DOUBLE] == NK_GAMEPAD_BUTTON_Y);
+        assert(imap.buttons[NK_BUTTON_X1]     == NK_GAMEPAD_BUTTON_LB);
+        assert(imap.buttons[NK_BUTTON_X2]     == NK_GAMEPAD_BUTTON_RB);
+        nk_gamepad_mouse_map_init(NULL);
+    }
+
+    /* nk_gamepad_mouse: a mouse button mapped to a D-pad direction is not overwritten by movement */
+    printf("nk_gamepad_mouse D-pad button mapping\n");
+    {
+        struct nk_gamepad_mouse_map dmap;
+        nk_gamepad_mouse_map_init(&dmap);
+        dmap.buttons[NK_BUTTON_LEFT] = NK_GAMEPAD_BUTTON_UP;
+
+        /* Mapped button held with no movement registers the D-pad direction */
+        nk_gamepad_update(&gamepads);
+        gamepads.ctx->input.mouse.delta.x = 0.0f;
+        gamepads.ctx->input.mouse.delta.y = 0.0f;
+        gamepads.ctx->input.mouse.buttons[NK_BUTTON_LEFT].down = nk_true;
+        nk_gamepad_mouse_update(&gamepads, &dmap);
+        assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_UP) == nk_true);
+        assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_DOWN) == nk_false);
+
+        /* Releasing the mapped button releases the D-pad direction */
+        nk_gamepad_update(&gamepads);
+        gamepads.ctx->input.mouse.buttons[NK_BUTTON_LEFT].down = nk_false;
+        nk_gamepad_mouse_update(&gamepads, &dmap);
+        assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_UP) == nk_false);
+
+        /* Movement still drives the D-pad while the mapped button is released */
+        nk_gamepad_update(&gamepads);
+        gamepads.ctx->input.mouse.delta.y = -dmap.sensitivity;
+        nk_gamepad_mouse_update(&gamepads, &dmap);
+        assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_UP) == nk_true);
+        gamepads.ctx->input.mouse.delta.y = 0.0f;
+    }
+
     /* nk_gamepad_axis() / nk_gamepad_get_axis() */
     printf("nk_gamepad_axis()\n");
     nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X, 0.75f);
