@@ -51,10 +51,10 @@ int main(void)
     SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
-    /* GUI */
+    // GUI
     struct nk_context *ctx = InitNuklear(20);
 
-    /* Initialize the Gamepads */
+    // Initialize the Gamepads
     struct nk_gamepads gamepads;
     nk_gamepad_init(&gamepads, ctx, NULL);
     //nk_gamepad_init_with_source(&gamepads, ctx, nk_gamepad_keyboard_input_source(NULL));

@@ -48,7 +48,7 @@ static void error_callback(int e, const char *d)
 
 int main(void)
 {
-    /* Platform */
+    // Platform
     struct nk_glfw glfw = {0};
     static GLFWwindow *win;
     int width = 0, height = 0;
@@ -56,7 +56,7 @@ int main(void)
     struct nk_gamepads gamepads;
     float font_scale = 2;
 
-    /* GLFW */
+    // GLFW
     glfwSetErrorCallback(error_callback);
     if (!glfwInit()) {
         fprintf(stdout, "[GFLW] failed to init!\n");
@@ -72,7 +72,7 @@ int main(void)
     glfwMakeContextCurrent(win);
     glfwGetWindowSize(win, &width, &height);
 
-    /* OpenGL */
+    // OpenGL
     glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
     glewExperimental = 1;
     if (glewInit() != GLEW_OK) {
@@ -92,25 +92,25 @@ int main(void)
         nk_style_set_font(ctx, &font->handle);
     }
 
-    /* Initialize the Gamepads */
+    // Initialize the Gamepads
     nk_gamepad_init(&gamepads, ctx, NULL);
 
     while (!glfwWindowShouldClose(win))
     {
-        /* Input */
+        // Input
         glfwPollEvents();
 
-        /* Update the Gamepad state */
+        // Update the Gamepad state
         nk_gamepad_update(&gamepads);
 
         nk_glfw3_new_frame(&glfw);
 
-        /* Render the gamepad demo */
+        // Render the gamepad demo
         nuklear_gamepad_demo(ctx, &gamepads, NULL);
 
-        /* ----------------------------------------- */
+        // -----------------------------------------
 
-        /* Draw */
+        // Draw
         glfwGetWindowSize(win, &width, &height);
         glViewport(0, 0, width, height);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -119,7 +119,7 @@ int main(void)
         glfwSwapBuffers(win);
     }
 
-    /* Terminate */
+    // Terminate
     nk_gamepad_free(&gamepads);
 
     nk_glfw3_shutdown(&glfw);

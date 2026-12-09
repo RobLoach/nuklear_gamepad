@@ -14,7 +14,7 @@ NK_API struct nk_gamepad_input_source nk_gamepad_none_input_source(void* user_da
 }
 #endif
 
-#endif  /* NUKLEAR_GAMEPAD_NONE_H__ */
+#endif  // NUKLEAR_GAMEPAD_NONE_H__
 
 #if defined(NK_GAMEPAD_IMPLEMENTATION) && !defined(NK_GAMEPAD_HEADER_ONLY)
 #ifndef NUKLEAR_GAMEPAD_NONE_IMPLEMENTATION_ONCE
@@ -44,5 +44,5 @@ NK_API struct nk_gamepad_input_source nk_gamepad_none_input_source(void* user_da
 }
 #endif
 
-#endif  /* NUKLEAR_GAMEPAD_NONE_IMPLEMENTATION_ONCE */
-#endif  /* NK_GAMEPAD_IMPLEMENTATION */
+#endif  // NUKLEAR_GAMEPAD_NONE_IMPLEMENTATION_ONCE
+#endif  // NK_GAMEPAD_IMPLEMENTATION

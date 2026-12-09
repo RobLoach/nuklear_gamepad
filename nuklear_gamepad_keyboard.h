@@ -12,8 +12,8 @@
  * @see nk_gamepad_keyboard_input_source()
  */
 struct nk_gamepad_keyboard_map {
-    enum nk_keys keys[NK_GAMEPAD_BUTTON_LAST]; /** A mapping from an enum nk_gamepad_button to a enum nk_keys. */
-    enum nk_gamepad_button chars[256]; /** Mapping between a char and a enum nk_gamepad_button. */
+    enum nk_keys keys[NK_GAMEPAD_BUTTON_LAST]; // A mapping from an enum nk_gamepad_button to a enum nk_keys.
+    enum nk_gamepad_button chars[256]; // Mapping between a char and a enum nk_gamepad_button.
 };
 
 #ifdef __cplusplus
@@ -68,10 +68,10 @@ NK_API void nk_gamepad_keyboard_update(struct nk_gamepads* gamepads, void* user_
         return;
     }
 
-    /* Grab the keyboard mapping. */
+    // Grab the keyboard mapping.
     struct nk_gamepad_keyboard_map* map = (user_data == NULL) ? &nk_gamepad_keyboard_map_default : (struct nk_gamepad_keyboard_map*)user_data;
 
-    /* Keys */
+    // Keys
     for (int button = NK_GAMEPAD_BUTTON_FIRST; button < NK_GAMEPAD_BUTTON_LAST; button++) {
         enum nk_keys key = map->keys[button];
         if (key != NK_KEY_NONE) {
@@ -79,9 +79,9 @@ NK_API void nk_gamepad_keyboard_update(struct nk_gamepads* gamepads, void* user_
         }
     }
 
-    /* Text Buffer */
+    // Text Buffer
     for (int i = 0; i < gamepads->ctx->input.keyboard.text_len; i++) {
-        /* Error correction. */
+        // Error correction.
         if (gamepads->ctx->input.keyboard.text[i] == '\0') {
             break;
         }
@@ -111,16 +111,16 @@ NK_API nk_bool nk_gamepad_keyboard_init(struct nk_gamepads* gamepads, void* user
     }
     NK_UNUSED(user_data);
 
-    /* Only one keyboard is available. */
+    // Only one keyboard is available.
     gamepads->gamepads[0].available = nk_true;
     for (int i = 1; i < NK_GAMEPAD_MAX; i++) {
         gamepads->gamepads[i].available = nk_false;
     }
 
-    /* Initialize the default keyboard mapping. */
+    // Initialize the default keyboard mapping.
     nk_gamepad_keyboard_map_init(&nk_gamepad_keyboard_map_default);
 
-    /* Keys */
+    // Keys
     nk_gamepad_keyboard_map_default.keys[NK_GAMEPAD_BUTTON_START] = NK_KEY_ENTER;
     nk_gamepad_keyboard_map_default.keys[NK_GAMEPAD_BUTTON_BACK] = NK_KEY_SHIFT;
     nk_gamepad_keyboard_map_default.keys[NK_GAMEPAD_BUTTON_UP] = NK_KEY_UP;
@@ -130,7 +130,7 @@ NK_API nk_bool nk_gamepad_keyboard_init(struct nk_gamepads* gamepads, void* user
     nk_gamepad_keyboard_map_default.keys[NK_GAMEPAD_BUTTON_A] = NK_KEY_CTRL;
     nk_gamepad_keyboard_map_default.keys[NK_GAMEPAD_BUTTON_B] = NK_KEY_BACKSPACE;
 
-    /* Text Buttons */
+    // Text Buttons
     nk_gamepad_keyboard_map_default.chars['Z'] = NK_GAMEPAD_BUTTON_A;
     nk_gamepad_keyboard_map_default.chars['z'] = NK_GAMEPAD_BUTTON_A;
     nk_gamepad_keyboard_map_default.chars[' '] = NK_GAMEPAD_BUTTON_A;
@@ -205,7 +205,7 @@ NK_API const char* nk_gamepad_keyboard_button_name(struct nk_gamepads* gamepads,
         }
     }
 
-    /* Find the most readable char bound to this button: uppercase > digit > other. */
+    // Find the most readable char bound to this button: uppercase > digit > other.
     char best = 0;
     for (int i = 0; i < 256; i++) {
         char c = (char)i;

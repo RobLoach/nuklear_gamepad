@@ -35,7 +35,7 @@
 int main(int argc, char *argv[]) {
     NK_UNUSED(argc);
     NK_UNUSED(argv);
-    /* Platform */
+    // Platform
     SDL_Window *win;
     SDL_Renderer *renderer;
     int running = 1;
@@ -43,10 +43,10 @@ int main(int argc, char *argv[]) {
     float font_scale = 2;
     struct nk_gamepads gamepads;
 
-    /* GUI */
+    // GUI
     struct nk_context *ctx;
 
-    /* SDL setup */
+    // SDL setup
     SDL_SetHint(SDL_HINT_VIDEO_HIGHDPI_DISABLED, "0");
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMECONTROLLER);
 
@@ -64,7 +64,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    /* GUI */
+    // GUI
     ctx = nk_sdl_init(win, renderer);
     {
         struct nk_font_atlas *atlas;
@@ -77,13 +77,13 @@ int main(int argc, char *argv[]) {
         nk_style_set_font(ctx, &font->handle);
     }
 
-    /* Initialize the Gamepads */
+    // Initialize the Gamepads
     nk_gamepad_init(&gamepads, ctx, NULL);
 
     while (running) {
         SDL_Event evt;
 
-        /* Update the Gamepad state */
+        // Update the Gamepad state
         nk_gamepad_update(&gamepads);
 
         nk_input_begin(ctx);
@@ -91,14 +91,14 @@ int main(int argc, char *argv[]) {
             if (evt.type == SDL_QUIT) goto cleanup;
             if (evt.type == SDL_KEYUP && evt.key.keysym.scancode == SDL_SCANCODE_ESCAPE) running = 0;
 
-            /* Allow Gamepads to respond to gamepads being connected/disconnected */
+            // Allow Gamepads to respond to gamepads being connected/disconnected
             nk_sdl_handle_event(&evt);
 
             nk_gamepad_sdl_handle_event(&gamepads, &evt);
         }
         nk_input_end(ctx);
 
-        /* Render the gamepad demo */
+        // Render the gamepad demo
         nuklear_gamepad_demo(ctx, &gamepads, NULL);
 
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);

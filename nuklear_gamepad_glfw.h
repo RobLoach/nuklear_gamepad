@@ -56,7 +56,7 @@ NK_API void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data
         return;
     }
 
-    /* Put newly connected gamepads in the first free slot. Each slot's data holds its joystick ID + 1, so NULL is free. */
+    // Put newly connected gamepads in the first free slot. Each slot's data holds its joystick ID + 1, so NULL is free.
     for (int jid = GLFW_JOYSTICK_1; jid <= GLFW_JOYSTICK_LAST; jid++) {
         if (glfwJoystickIsGamepad(jid) == GLFW_FALSE) {
             continue;
@@ -83,7 +83,7 @@ NK_API void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data
         }
         int jid = (int)(nk_ptr)gamepads->gamepads[num].data - 1;
 
-        /* Make sure it's still connected, and grab the state. */
+        // Make sure it's still connected, and grab the state.
         GLFWgamepadstate state;
         if (glfwJoystickIsGamepad(jid) == GLFW_FALSE || glfwGetGamepadState(jid, &state) == GLFW_FALSE) {
             gamepads->gamepads[num].data = NULL;
@@ -99,11 +99,11 @@ NK_API void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data
             }
         }
 
-        /* GLFW reports the triggers as -1..1, where -1 is released, so remap them to 0..1 */
+        // GLFW reports the triggers as -1..1, where -1 is released, so remap them to 0..1
         float leftTrigger  = (state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER]  + 1.0f) * 0.5f;
         float rightTrigger = (state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] + 1.0f) * 0.5f;
 
-        /* Axes: GLFW sticks are -1..1 */
+        // Axes: GLFW sticks are -1..1
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X,       state.axes[GLFW_GAMEPAD_AXIS_LEFT_X]);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_Y,       state.axes[GLFW_GAMEPAD_AXIS_LEFT_Y]);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_X,      state.axes[GLFW_GAMEPAD_AXIS_RIGHT_X]);
@@ -111,7 +111,7 @@ NK_API void nk_gamepad_glfw_update(struct nk_gamepads* gamepads, void* user_data
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_TRIGGER,  leftTrigger);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_TRIGGER, rightTrigger);
 
-        /* L2 / R2 */
+        // L2 / R2
         nk_gamepad_button(gamepads, num, NK_GAMEPAD_BUTTON_L2, leftTrigger  > NK_GAMEPAD_TRIGGER_THRESHOLD ? nk_true : nk_false);
         nk_gamepad_button(gamepads, num, NK_GAMEPAD_BUTTON_R2, rightTrigger > NK_GAMEPAD_TRIGGER_THRESHOLD ? nk_true : nk_false);
     }

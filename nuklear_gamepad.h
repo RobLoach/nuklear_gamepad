@@ -73,14 +73,14 @@
 
 enum nk_gamepad_input_source_type {
     NK_GAMEPAD_INPUT_SOURCE_UNKNOWN = 0,
-    NK_GAMEPAD_INPUT_SOURCE_NONE, /* A gamepad input source which provides no callbacks. @see nk_gamepad_none_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_SDL, /* A gamepad input source which uses SDL to retrieve its input. @see nk_gamepad_sdl_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_GLFW, /* A gamepad input source which uses GLFW to retrieve its input. @see nk_gamepad_glfw_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_RAYLIB, /* A gamepad input source which uses raylib to retrieve its input. @see nk_gamepad_raylib_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_PNTR, /* A gamepad input source which uses pntr to retrieve its input. @see nk_gamepad_pntr_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_KEYBOARD, /* A gamepad input source which uses nuklear's keyboard interface to retrieve its input. @see nuklear_gamepad_keyboard_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_SDL3, /* A gamepad input source which uses SDL3 to retrieve its input. @see nk_gamepad_sdl3_input_source() */
-    NK_GAMEPAD_INPUT_SOURCE_MOUSE, /* A gamepad input source which uses nuklear's mouse interface to retrieve its input. @see nk_gamepad_mouse_input_source() */
+    NK_GAMEPAD_INPUT_SOURCE_NONE, // A gamepad input source which provides no callbacks. @see nk_gamepad_none_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_SDL, // A gamepad input source which uses SDL to retrieve its input. @see nk_gamepad_sdl_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_GLFW, // A gamepad input source which uses GLFW to retrieve its input. @see nk_gamepad_glfw_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_RAYLIB, // A gamepad input source which uses raylib to retrieve its input. @see nk_gamepad_raylib_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_PNTR, // A gamepad input source which uses pntr to retrieve its input. @see nk_gamepad_pntr_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_KEYBOARD, // A gamepad input source which uses nuklear's keyboard interface to retrieve its input. @see nuklear_gamepad_keyboard_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_SDL3, // A gamepad input source which uses SDL3 to retrieve its input. @see nk_gamepad_sdl3_input_source()
+    NK_GAMEPAD_INPUT_SOURCE_MOUSE, // A gamepad input source which uses nuklear's mouse interface to retrieve its input. @see nk_gamepad_mouse_input_source()
     NK_GAMEPAD_INPUT_SOURCE_LAST
 };
 
@@ -100,19 +100,19 @@ enum nk_gamepad_button {
     NK_GAMEPAD_BUTTON_DOWN,
     NK_GAMEPAD_BUTTON_LEFT,
     NK_GAMEPAD_BUTTON_RIGHT,
-    NK_GAMEPAD_BUTTON_A, /** Bottom face button. */
-    NK_GAMEPAD_BUTTON_B, /** Right face button. */
-    NK_GAMEPAD_BUTTON_X, /** Left face button. */
-    NK_GAMEPAD_BUTTON_Y, /** Top face button. */
-    NK_GAMEPAD_BUTTON_LB, /** Left Bumper. */
-    NK_GAMEPAD_BUTTON_RB, /** Right Bumper. */
-    NK_GAMEPAD_BUTTON_BACK, /** Select. */
-    NK_GAMEPAD_BUTTON_START, /** Start. */
-    NK_GAMEPAD_BUTTON_GUIDE, /** The Menu button. */
-    NK_GAMEPAD_BUTTON_L2, /** Left trigger pressed as a digital button. */
-    NK_GAMEPAD_BUTTON_R2, /** Right trigger pressed as a digital button. */
-    NK_GAMEPAD_BUTTON_L3, /** Left thumbstick. */
-    NK_GAMEPAD_BUTTON_R3, /** Right thumbstick. */
+    NK_GAMEPAD_BUTTON_A, // Bottom face button.
+    NK_GAMEPAD_BUTTON_B, // Right face button.
+    NK_GAMEPAD_BUTTON_X, // Left face button.
+    NK_GAMEPAD_BUTTON_Y, // Top face button.
+    NK_GAMEPAD_BUTTON_LB, // Left Bumper.
+    NK_GAMEPAD_BUTTON_RB, // Right Bumper.
+    NK_GAMEPAD_BUTTON_BACK, // Select.
+    NK_GAMEPAD_BUTTON_START, // Start.
+    NK_GAMEPAD_BUTTON_GUIDE, // The Menu button.
+    NK_GAMEPAD_BUTTON_L2, // Left trigger pressed as a digital button.
+    NK_GAMEPAD_BUTTON_R2, // Right trigger pressed as a digital button.
+    NK_GAMEPAD_BUTTON_L3, // Left thumbstick.
+    NK_GAMEPAD_BUTTON_R3, // Right thumbstick.
     NK_GAMEPAD_BUTTON_LAST
 };
 
@@ -126,10 +126,10 @@ enum nk_gamepad_button {
  * @see nk_gamepad_input_source_supports()
  */
 enum nk_gamepad_capability {
-    NK_GAMEPAD_CAP_AXES = (1 << 0), /** Reports analog axis values through nk_gamepad_get_axis(). */
-    NK_GAMEPAD_CAP_HOTPLUG = (1 << 1), /** Detects gamepads connecting and disconnecting while running. */
-    NK_GAMEPAD_CAP_BUTTON_NAMES = (1 << 2), /** Provides its own button names rather than the built-in ones. */
-    NK_GAMEPAD_CAP_RUMBLE = (1 << 3) /** Supports haptic rumble. Not yet used by any input source. */
+    NK_GAMEPAD_CAP_AXES = (1 << 0), // Reports analog axis values through nk_gamepad_get_axis().
+    NK_GAMEPAD_CAP_HOTPLUG = (1 << 1), // Detects gamepads connecting and disconnecting while running.
+    NK_GAMEPAD_CAP_BUTTON_NAMES = (1 << 2), // Provides its own button names rather than the built-in ones.
+    NK_GAMEPAD_CAP_RUMBLE = (1 << 3) // Supports haptic rumble. Not yet used by any input source.
 };
 
 enum nk_gamepad_axis {
@@ -174,12 +174,12 @@ struct nk_gamepad_input_source {
     nk_gamepad_init_fn init;
     nk_gamepad_update_fn update;
     nk_gamepad_free_fn free;
-    nk_gamepad_name_fn name; /* Callback to get the name of a plugged in controller. */
-    nk_gamepad_button_name_fn button_name; /* Callback to get the name of a button. Falls back to built-in names if NULL. */
-    nk_gamepad_axis_name_fn axis_name; /* Callback to get the name of an axis. Falls back to built-in names if NULL. */
-    const char* input_source_name; /* The human-readable name of the input source. */
-    enum nk_gamepad_input_source_type id; /* A unique identifier of the input source. */
-    unsigned int capabilities; /* A bitmask of enum nk_gamepad_capability flags the input source supports. */
+    nk_gamepad_name_fn name; // Callback to get the name of a plugged in controller.
+    nk_gamepad_button_name_fn button_name; // Callback to get the name of a button. Falls back to built-in names if NULL.
+    nk_gamepad_axis_name_fn axis_name; // Callback to get the name of an axis. Falls back to built-in names if NULL.
+    const char* input_source_name; // The human-readable name of the input source.
+    enum nk_gamepad_input_source_type id; // A unique identifier of the input source.
+    unsigned int capabilities; // A bitmask of enum nk_gamepad_capability flags the input source supports.
 };
 
 struct nk_gamepad {
@@ -192,11 +192,11 @@ struct nk_gamepad {
 };
 
 struct nk_gamepads {
-    /* TODO: Allow for infinite gamepads with a linked list, or similar. */
+    // TODO: Allow for infinite gamepads with a linked list, or similar.
     struct nk_gamepad gamepads[NK_GAMEPAD_MAX];
     struct nk_context* ctx;
     struct nk_gamepad_input_source input_source;
-    nk_bool owns_subsystem; /* nk_true when the input source's init() started an external subsystem that its free() must shut down. Owned by the input source. */
+    nk_bool owns_subsystem; // nk_true when the input source's init() started an external subsystem that its free() must shut down. Owned by the input source.
 };
 
 #ifdef __cplusplus
@@ -506,7 +506,7 @@ NK_API int nk_gamepad_input_source_count(void);
 #ifndef NK_GAMEPAD_IMPLEMENTATION_ONCE
 #define NK_GAMEPAD_IMPLEMENTATION_ONCE
 
-/* Platform detection. */
+// Platform detection.
 #if !defined(NK_GAMEPAD_SDL) && \
     !defined(NK_GAMEPAD_SDL3) && \
     !defined(NK_GAMEPAD_GLFW) && \
@@ -528,7 +528,7 @@ NK_API int nk_gamepad_input_source_count(void);
     #endif
 #endif
 
-/* Include all the enabled platform-specific implementations. */
+// Include all the enabled platform-specific implementations.
 #ifdef NK_GAMEPAD_SDL
 #include "nuklear_gamepad_sdl.h"
 #endif
@@ -551,7 +551,7 @@ NK_API int nk_gamepad_input_source_count(void);
 #include "nuklear_gamepad_mouse.h"
 #endif
 
-/* Gamepad Source: None - Always available */
+// Gamepad Source: None - Always available
 #include "nuklear_gamepad_none.h"
 
 nk_gamepad_input_source_fn nk_gamepad_input_sources[] = {
@@ -577,10 +577,10 @@ nk_gamepad_input_source_fn nk_gamepad_input_sources[] = {
     &nk_gamepad_mouse_input_source,
 #endif
 
-    /* Dummy Gamepad Source */
+    // Dummy Gamepad Source
     &nk_gamepad_none_input_source,
 
-    /* NULL terminator */
+    // NULL terminator
     NULL,
 };
 
@@ -609,16 +609,16 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
         return nk_false;
     }
 
-    /* Initialize the gamepads as a default state. */
+    // Initialize the gamepads as a default state.
     nk_zero(gamepads, sizeof(struct nk_gamepads));
     gamepads->ctx = ctx;
     gamepads->input_source = input_source;
 
-    /* Set the default state for all gamepads. */
+    // Set the default state for all gamepads.
     const char* name_prefix = NK_GAMEPAD_NAME_PREFIX;
     int name_prefix_len = nk_strlen(name_prefix);
     for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
-        /* Name, truncated to fit within NK_GAMEPAD_NAME_SIZE. */
+        // Name, truncated to fit within NK_GAMEPAD_NAME_SIZE.
         int len = 0;
         char number[24];
         char* name = gamepads->gamepads[i].name;
@@ -626,7 +626,7 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
             name[len++] = name_prefix[j];
         }
 
-        /* Add the # of the controller to the name. */
+        // Add the # of the controller to the name.
         nk_itoa(number, (long)(i + 1));
         for (int j = 0; number[j] != '\0' && len < NK_GAMEPAD_NAME_SIZE - 1; j++) {
             name[len++] = number[j];
@@ -634,7 +634,7 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
         name[len] = '\0';
     }
 
-    /* Run the init() callback, or update() if it's not available. */
+    // Run the init() callback, or update() if it's not available.
     if (input_source.init != NULL) {
         if (input_source.init(gamepads, input_source.user_data) == nk_false) {
             nk_zero(gamepads, sizeof(struct nk_gamepads));
@@ -645,7 +645,7 @@ NK_API nk_bool nk_gamepad_init_with_source(struct nk_gamepads* gamepads, struct 
         gamepads->input_source.update(gamepads, gamepads->input_source.user_data);
     }
 
-    /* Set all the states as the same as their previous states so that they don't trigger any events. */
+    // Set all the states as the same as their previous states so that they don't trigger any events.
     for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         gamepads->gamepads[i].buttons_prev = gamepads->gamepads[i].buttons;
     }
@@ -658,12 +658,12 @@ NK_API void nk_gamepad_free(struct nk_gamepads* gamepads) {
         return;
     }
 
-    /* Tell the runner that we are freeing the gamepads. */
+    // Tell the runner that we are freeing the gamepads.
     if (gamepads->input_source.free != NULL) {
         gamepads->input_source.free(gamepads, gamepads->input_source.user_data);
     }
 
-    /* Reset the default state of the gamepad data. */
+    // Reset the default state of the gamepad data.
     nk_zero(gamepads, sizeof(struct nk_gamepads));
 }
 
@@ -826,7 +826,7 @@ NK_API void nk_gamepad_set_available(struct nk_gamepads* gamepads, int num, nk_b
     else if (num < NK_GAMEPAD_MAX) {
         gamepads->gamepads[num].available = available;
 
-        /* Clear any held state so a reconnect does not report phantom presses or releases. */
+        // Clear any held state so a reconnect does not report phantom presses or releases.
         if (available == nk_false) {
             gamepads->gamepads[num].buttons = 0;
             gamepads->gamepads[num].buttons_prev = 0;
@@ -1024,22 +1024,22 @@ NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct 
         return nk_false;
     }
 
-    /* Keep the old state, and free the old input source before initializing the new one. */
+    // Keep the old state, and free the old input source before initializing the new one.
     struct nk_gamepads old_gamepads;
     NK_MEMCPY(&old_gamepads, gamepads, sizeof(struct nk_gamepads));
     nk_gamepad_free(gamepads);
 
-    /* Initialize the new input source, restoring the previous one if it fails. */
+    // Initialize the new input source, restoring the previous one if it fails.
     nk_bool result = nk_true;
     if (nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, input_source) == nk_false) {
         result = nk_false;
         if (nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, old_gamepads.input_source) == nk_false) {
-            /* The previous source failed too, so fall back to the none source to stay usable. */
+            // The previous source failed too, so fall back to the none source to stay usable.
             nk_gamepad_init_with_source(gamepads, old_gamepads.ctx, nk_gamepad_none_input_source(NULL));
         }
     }
 
-    /* Copy button and axis state over to the gamepads that are still available. */
+    // Copy button and axis state over to the gamepads that are still available.
     for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
         if (gamepads->gamepads[i].available == nk_false) {
             continue;
@@ -1070,5 +1070,5 @@ NK_API int nk_gamepad_input_source_count(void) {
 }
 #endif
 
-#endif  /* NK_GAMEPAD_IMPLEMENTATION_ONCE */
-#endif  /* NK_GAMEPAD_IMPLEMENTATION */
+#endif  // NK_GAMEPAD_IMPLEMENTATION_ONCE
+#endif  // NK_GAMEPAD_IMPLEMENTATION

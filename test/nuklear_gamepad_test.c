@@ -20,12 +20,12 @@
 #define NK_GAMEPAD_MOUSE
 #include "../nuklear_gamepad.h"
 
-/* A custom input source that only reports the first gamepad, and tracks how many are live. */
+// A custom input source that only reports the first gamepad, and tracks how many are live.
 static int test_source_live = 0;
 
 static nk_bool test_source_init(struct nk_gamepads* gamepads, void* user_data) {
     NK_UNUSED(user_data);
-    /* The previous input source must be freed before a new one is initialized. */
+    // The previous input source must be freed before a new one is initialized.
     NK_ASSERT(test_source_live == 0);
     test_source_live++;
     nk_gamepad_set_available(gamepads, 0, nk_true);
@@ -44,7 +44,7 @@ static nk_bool test_source_init_fail(struct nk_gamepads* gamepads, void* user_da
     return nk_false;
 }
 
-/* A custom input source that only initializes while it is allowed to. */
+// A custom input source that only initializes while it is allowed to.
 static nk_bool test_source_allowed = nk_true;
 
 static nk_bool test_source_init_flaky(struct nk_gamepads* gamepads, void* user_data) {
@@ -59,23 +59,23 @@ static nk_bool test_source_init_flaky(struct nk_gamepads* gamepads, void* user_d
 int main(void) {
     struct nk_context ctx;
     struct nk_gamepads gamepads;
-    NK_UNUSED(nk_inv_sqrt); /* Small fix for unused function */
+    NK_UNUSED(nk_inv_sqrt); // Small fix for unused function
     printf("nuklear_gamepad_test\n");
     printf("--------------------\n");
 
-    /* NK_GAMEPAD_VERSION macros */
+    // NK_GAMEPAD_VERSION macros
     NK_ASSERT(NK_GAMEPAD_VERSION_MAJOR == 1);
     NK_ASSERT(NK_GAMEPAD_VERSION_MINOR == 2);
     NK_ASSERT(NK_GAMEPAD_VERSION_PATCH == 0);
     NK_ASSERT(strcmp(NK_GAMEPAD_VERSION, "1.2.0") == 0);
 
-    /* NK_GAMEPAD_BUTTON is used with int flags, so we need it to be <32 */
+    // NK_GAMEPAD_BUTTON is used with int flags, so we need it to be <32
     NK_ASSERT(NK_GAMEPAD_BUTTON_LAST < (32 - 1));
 
-    /* Initialize the Nuklear context */
+    // Initialize the Nuklear context
     nk_init_default(&ctx, 0);
 
-    /* Set up the gamepads. */
+    // Set up the gamepads.
     printf("nk_gamepad_init()\n");
     nk_gamepad_init(&gamepads, &ctx, NULL);
 
@@ -114,15 +114,15 @@ int main(void) {
         NK_ASSERT(controller_name == NULL);
     }
 
-    /* Update the state of the gamepads. */
+    // Update the state of the gamepads.
     printf("nk_gamepad_update()\n");
     nk_gamepad_update(&gamepads);
 
-    /* Make sure the buttons are not pushed. */
+    // Make sure the buttons are not pushed.
     NK_ASSERT(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_false);
     NK_ASSERT(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_B) == nk_false);
 
-    /* Manually state that a button was pushed. */
+    // Manually state that a button was pushed.
     printf("nk_gamepad_button()\n");
     nk_gamepad_button(&gamepads, 0, NK_GAMEPAD_BUTTON_A, nk_true);
     NK_ASSERT(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
@@ -130,7 +130,7 @@ int main(void) {
     NK_ASSERT(nk_gamepad_is_button_down(&gamepads, -1, NK_GAMEPAD_BUTTON_A) == nk_true);
     NK_ASSERT(nk_gamepad_is_button_down(&gamepads, -1, NK_GAMEPAD_BUTTON_B) == nk_false);
 
-    /* Invalid button values are safely rejected. */
+    // Invalid button values are safely rejected.
     printf("invalid button values\n");
     {
         nk_gamepad_button(&gamepads, 0, NK_GAMEPAD_BUTTON_INVALID, nk_true);
@@ -145,7 +145,7 @@ int main(void) {
         NK_ASSERT(nk_gamepad_is_button_released(&gamepads, 0, NK_GAMEPAD_BUTTON_LAST) == nk_false);
     }
 
-    /* nk_gamepad_any_button_pressed() */
+    // nk_gamepad_any_button_pressed()
     {
         int num = 9999;
         enum nk_gamepad_button button = NK_GAMEPAD_BUTTON_B;
@@ -154,10 +154,10 @@ int main(void) {
         NK_ASSERT(button == NK_GAMEPAD_BUTTON_A);
     }
 
-    /* Update the state so that the release checks can be processed */
+    // Update the state so that the release checks can be processed
     nk_gamepad_update(&gamepads);
 
-    /* nk_gamepad_any_button_released() */
+    // nk_gamepad_any_button_released()
     {
         int num = 9999;
         enum nk_gamepad_button button = NK_GAMEPAD_BUTTON_B;
@@ -169,19 +169,19 @@ int main(void) {
         NK_ASSERT(button == NK_GAMEPAD_BUTTON_A);
     }
 
-    /* nk_gamepad_button_name() */
+    // nk_gamepad_button_name()
     NK_ASSERT(strcmp(nk_gamepad_button_name(NULL, NK_GAMEPAD_BUTTON_B), "B") == 0);
     NK_ASSERT(strcmp(nk_gamepad_button_name(NULL, NK_GAMEPAD_BUTTON_START), "Start") == 0);
     NK_ASSERT(strcmp(nk_gamepad_button_name(&gamepads, NK_GAMEPAD_BUTTON_UP), "Up") == 0);
     NK_ASSERT(strcmp(nk_gamepad_button_name(&gamepads, NK_GAMEPAD_BUTTON_A), "Ctrl") == 0);
 
-    /* nk_gamepad_axis_name() */
+    // nk_gamepad_axis_name()
     NK_ASSERT(strcmp(nk_gamepad_axis_name(NULL, NK_GAMEPAD_AXIS_LEFT_X), "Left Stick X") == 0);
     NK_ASSERT(strcmp(nk_gamepad_axis_name(NULL, NK_GAMEPAD_AXIS_RIGHT_TRIGGER), "Right Trigger") == 0);
     NK_ASSERT(strcmp(nk_gamepad_axis_name(&gamepads, NK_GAMEPAD_AXIS_LEFT_Y), "Left Stick Y") == 0);
     NK_ASSERT(nk_gamepad_axis_name(NULL, NK_GAMEPAD_AXIS_INVALID) == NULL);
 
-    /* keyboard: F-key and Alt names */
+    // keyboard: F-key and Alt names
     {
         struct nk_gamepad_keyboard_map fmap = {
             .keys[NK_GAMEPAD_BUTTON_A] = NK_KEY_F5,
@@ -194,7 +194,7 @@ int main(void) {
         nk_gamepad_free(&kbd_gamepads);
     }
 
-    /* keyboard: a NULL context does not crash the update */
+    // keyboard: a NULL context does not crash the update
     printf("nk_gamepad_keyboard_update() with NULL ctx\n");
     {
         struct nk_gamepads null_gamepads;
@@ -203,7 +203,7 @@ int main(void) {
         nk_gamepad_keyboard_update(NULL, NULL);
     }
 
-    /* keyboard: an initialized custom map with no entries maps nothing */
+    // keyboard: an initialized custom map with no entries maps nothing
     printf("nk_gamepad_keyboard_map_init()\n");
     {
         struct nk_gamepad_keyboard_map emap;
@@ -223,7 +223,7 @@ int main(void) {
         nk_gamepad_free(&kbd_gamepads);
     }
 
-    /* keyboard: L2/R2/L3/R3 have default char mappings */
+    // keyboard: L2/R2/L3/R3 have default char mappings
     printf("keyboard L2/R2/L3/R3 defaults\n");
     {
         struct nk_gamepads kbd_gamepads;
@@ -247,16 +247,16 @@ int main(void) {
         nk_gamepad_free(&kbd_gamepads);
     }
 
-    /* nk_gamepad_mouse D-pad threshold */
+    // nk_gamepad_mouse D-pad threshold
     printf("nk_gamepad_mouse D-pad threshold\n");
     {
-        /* Custom map: default sensitivity, no button bindings */
+        // Custom map: default sensitivity, no button bindings
         struct nk_gamepad_mouse_map map = { .sensitivity = NK_GAMEPAD_MOUSE_SENSITIVITY };
         for (int j = 0; j < NK_BUTTON_MAX; j++) {
             map.buttons[j] = NK_GAMEPAD_BUTTON_INVALID;
         }
 
-        /* Full positive x-delta triggers RIGHT only */
+        // Full positive x-delta triggers RIGHT only
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = map.sensitivity;
         gamepads.ctx->input.mouse.delta.y = 0.0f;
@@ -264,7 +264,7 @@ int main(void) {
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_RIGHT) == nk_true);
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_LEFT)  == nk_false);
 
-        /* Full negative x-delta triggers LEFT only */
+        // Full negative x-delta triggers LEFT only
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = -map.sensitivity;
         gamepads.ctx->input.mouse.delta.y = 0.0f;
@@ -272,7 +272,7 @@ int main(void) {
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_LEFT)  == nk_true);
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_RIGHT) == nk_false);
 
-        /* Half deflection does not trigger D-pad */
+        // Half deflection does not trigger D-pad
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = map.sensitivity * 0.5f;
         gamepads.ctx->input.mouse.delta.y = 0.0f;
@@ -280,7 +280,7 @@ int main(void) {
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_RIGHT) == nk_false);
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_LEFT)  == nk_false);
 
-        /* Different sensitivity: delta equal to sensitivity triggers */
+        // Different sensitivity: delta equal to sensitivity triggers
         map.sensitivity = 6.0f;
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = 6.0f;
@@ -290,7 +290,7 @@ int main(void) {
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_DOWN)  == nk_true);
     }
 
-    /* nk_gamepad_mouse zero-initialized map falls back to default sensitivity */
+    // nk_gamepad_mouse zero-initialized map falls back to default sensitivity
     printf("nk_gamepad_mouse zero-initialized map\n");
     {
         struct nk_gamepad_mouse_map zmap = {0};
@@ -301,13 +301,13 @@ int main(void) {
         nk_gamepad_mouse_update(&gamepads, &zmap);
         float ax = nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X);
         float ay = nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_Y);
-        /* ax == ax rejects NaN without requiring math.h */
+        // ax == ax rejects NaN without requiring math.h
         assert(ax == ax && ay == ay);
         assert(ax == 0.5f);
         assert(ay == -1.0f);
     }
 
-    /* nk_gamepad_mouse_map_init() fills the map with the defaults */
+    // nk_gamepad_mouse_map_init() fills the map with the defaults
     printf("nk_gamepad_mouse_map_init()\n");
     {
         struct nk_gamepad_mouse_map imap;
@@ -323,14 +323,14 @@ int main(void) {
         nk_gamepad_mouse_map_init(NULL);
     }
 
-    /* nk_gamepad_mouse: a mouse button mapped to a D-pad direction is not overwritten by movement */
+    // nk_gamepad_mouse: a mouse button mapped to a D-pad direction is not overwritten by movement
     printf("nk_gamepad_mouse D-pad button mapping\n");
     {
         struct nk_gamepad_mouse_map dmap;
         nk_gamepad_mouse_map_init(&dmap);
         dmap.buttons[NK_BUTTON_LEFT] = NK_GAMEPAD_BUTTON_UP;
 
-        /* Mapped button held with no movement registers the D-pad direction */
+        // Mapped button held with no movement registers the D-pad direction
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = 0.0f;
         gamepads.ctx->input.mouse.delta.y = 0.0f;
@@ -339,13 +339,13 @@ int main(void) {
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_UP) == nk_true);
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_DOWN) == nk_false);
 
-        /* Releasing the mapped button releases the D-pad direction */
+        // Releasing the mapped button releases the D-pad direction
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.buttons[NK_BUTTON_LEFT].down = nk_false;
         nk_gamepad_mouse_update(&gamepads, &dmap);
         assert(nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_UP) == nk_false);
 
-        /* Movement still drives the D-pad while the mapped button is released */
+        // Movement still drives the D-pad while the mapped button is released
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.y = -dmap.sensitivity;
         nk_gamepad_mouse_update(&gamepads, &dmap);
@@ -353,33 +353,33 @@ int main(void) {
         gamepads.ctx->input.mouse.delta.y = 0.0f;
     }
 
-    /* nk_gamepad_mouse: scroll maps to the right stick, wheel-up as stick up */
+    // nk_gamepad_mouse: scroll maps to the right stick, wheel-up as stick up
     printf("nk_gamepad_mouse scroll\n");
     {
         nk_gamepad_update(&gamepads);
         gamepads.ctx->input.mouse.delta.x = 0.0f;
         gamepads.ctx->input.mouse.delta.y = 0.0f;
 
-        /* One notch up */
+        // One notch up
         gamepads.ctx->input.mouse.scroll_delta.x = 0.0f;
         gamepads.ctx->input.mouse.scroll_delta.y = 1.0f;
         nk_gamepad_mouse_update(&gamepads, NULL);
         assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y) == -1.0f);
         assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X) == 0.0f);
 
-        /* One notch down */
+        // One notch down
         gamepads.ctx->input.mouse.scroll_delta.y = -1.0f;
         nk_gamepad_mouse_update(&gamepads, NULL);
         assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y) == 1.0f);
 
-        /* Horizontal scroll */
+        // Horizontal scroll
         gamepads.ctx->input.mouse.scroll_delta.x = 1.0f;
         gamepads.ctx->input.mouse.scroll_delta.y = 0.0f;
         nk_gamepad_mouse_update(&gamepads, NULL);
         assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X) == 1.0f);
         assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_Y) == 0.0f);
 
-        /* Multiple notches are clamped to a full deflection */
+        // Multiple notches are clamped to a full deflection
         gamepads.ctx->input.mouse.scroll_delta.x = -3.0f;
         nk_gamepad_mouse_update(&gamepads, NULL);
         assert(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_X) == -1.0f);
@@ -388,7 +388,7 @@ int main(void) {
         gamepads.ctx->input.mouse.scroll_delta.y = 0.0f;
     }
 
-    /* nk_gamepad_axis() / nk_gamepad_get_axis() */
+    // nk_gamepad_axis() / nk_gamepad_get_axis()
     printf("nk_gamepad_axis()\n");
     nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X, 0.75f);
     NK_ASSERT(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.75f);
@@ -397,7 +397,7 @@ int main(void) {
     nk_gamepad_update(&gamepads);
     NK_ASSERT(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.0f);
 
-    /* Unplugging a gamepad clears its state, so a reconnect has no phantom input */
+    // Unplugging a gamepad clears its state, so a reconnect has no phantom input
     printf("nk_gamepad_set_available() clears state\n");
     {
         nk_gamepad_set_available(&gamepads, 1, nk_true);
@@ -411,54 +411,54 @@ int main(void) {
         NK_ASSERT(nk_gamepad_get_axis(&gamepads, 1, NK_GAMEPAD_AXIS_LEFT_X) == 0.0f);
     }
 
-    /* Triggers always report 0..1, whatever range the platform used */
+    // Triggers always report 0..1, whatever range the platform used
     printf("NK_GAMEPAD_TRIGGER_THRESHOLD\n");
     {
         NK_ASSERT(NK_GAMEPAD_TRIGGER_THRESHOLD > 0.0f);
         NK_ASSERT(NK_GAMEPAD_TRIGGER_THRESHOLD < 1.0f);
 
-        /* A released trigger on a -1..1 platform remaps to 0.0f */
+        // A released trigger on a -1..1 platform remaps to 0.0f
         nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_TRIGGER, (-1.0f + 1.0f) * 0.5f);
         NK_ASSERT(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_TRIGGER) == 0.0f);
 
-        /* A half-pressed trigger stays half, rather than clamping away to zero */
+        // A half-pressed trigger stays half, rather than clamping away to zero
         nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_TRIGGER, (0.0f + 1.0f) * 0.5f);
         NK_ASSERT(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_TRIGGER) == 0.5f);
 
-        /* Out-of-range trigger values clamp into 0..1 */
+        // Out-of-range trigger values clamp into 0..1
         nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_TRIGGER, -0.5f);
         NK_ASSERT(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_TRIGGER) == 0.0f);
         nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_TRIGGER, 1.5f);
         NK_ASSERT(nk_gamepad_get_axis(&gamepads, 0, NK_GAMEPAD_AXIS_RIGHT_TRIGGER) == 1.0f);
 
-        /* The shoulder and trigger button names line up with the enum */
+        // The shoulder and trigger button names line up with the enum
         NK_ASSERT(strcmp(nk_gamepad_button_name(NULL, NK_GAMEPAD_BUTTON_LB), "LB") == 0);
         NK_ASSERT(strcmp(nk_gamepad_button_name(NULL, NK_GAMEPAD_BUTTON_RB), "RB") == 0);
         NK_ASSERT(strcmp(nk_gamepad_button_name(NULL, NK_GAMEPAD_BUTTON_L2), "L2") == 0);
         NK_ASSERT(strcmp(nk_gamepad_button_name(NULL, NK_GAMEPAD_BUTTON_R2), "R2") == 0);
     }
 
-    /* nk_gamepad_input_source_supports() */
+    // nk_gamepad_input_source_supports()
     printf("nk_gamepad_input_source_supports()\n");
     {
-        /* The keyboard names its own buttons, but has no axes and no hotplug. */
+        // The keyboard names its own buttons, but has no axes and no hotplug.
         NK_ASSERT(nk_gamepad_input_source_supports(&gamepads, NK_GAMEPAD_CAP_BUTTON_NAMES) == nk_true);
         NK_ASSERT(nk_gamepad_input_source_supports(&gamepads, NK_GAMEPAD_CAP_AXES) == nk_false);
         NK_ASSERT(nk_gamepad_input_source_supports(&gamepads, NK_GAMEPAD_CAP_HOTPLUG) == nk_false);
         NK_ASSERT(nk_gamepad_input_source_supports(&gamepads, NK_GAMEPAD_CAP_RUMBLE) == nk_false);
 
-        /* Invalid queries are rejected. */
+        // Invalid queries are rejected.
         NK_ASSERT(nk_gamepad_input_source_supports(NULL, NK_GAMEPAD_CAP_AXES) == nk_false);
         NK_ASSERT(nk_gamepad_input_source_supports(&gamepads, 0) == nk_false);
     }
 
-    /* The mouse reports axes as well as button names. */
+    // The mouse reports axes as well as button names.
     {
         struct nk_gamepads mouse_gamepads;
         nk_gamepad_init_with_source(&mouse_gamepads, &ctx, nk_gamepad_mouse_input_source(NULL));
         NK_ASSERT(nk_gamepad_input_source_supports(&mouse_gamepads, NK_GAMEPAD_CAP_AXES) == nk_true);
         NK_ASSERT(nk_gamepad_input_source_supports(&mouse_gamepads, NK_GAMEPAD_CAP_BUTTON_NAMES) == nk_true);
-        /* All requested capabilities must be present for the query to pass. */
+        // All requested capabilities must be present for the query to pass.
         NK_ASSERT(nk_gamepad_input_source_supports(&mouse_gamepads,
             NK_GAMEPAD_CAP_AXES | NK_GAMEPAD_CAP_BUTTON_NAMES) == nk_true);
         NK_ASSERT(nk_gamepad_input_source_supports(&mouse_gamepads,
@@ -466,7 +466,7 @@ int main(void) {
         nk_gamepad_free(&mouse_gamepads);
     }
 
-    /* The "none" input source supports nothing at all. */
+    // The "none" input source supports nothing at all.
     {
         struct nk_gamepads none_gamepads;
         nk_gamepad_init_with_source(&none_gamepads, &ctx, nk_gamepad_none_input_source(NULL));
@@ -476,7 +476,7 @@ int main(void) {
         nk_gamepad_free(&none_gamepads);
     }
 
-    /* nk_gamepad_set_input_source() */
+    // nk_gamepad_set_input_source()
     printf("nk_gamepad_set_input_source()\n");
     {
         struct nk_gamepads switch_gamepads;
@@ -485,7 +485,7 @@ int main(void) {
 
         NK_ASSERT(nk_gamepad_set_input_source(NULL, test_source) == nk_false);
 
-        /* Start with state on two gamepads. */
+        // Start with state on two gamepads.
         NK_ASSERT(nk_gamepad_init_with_source(&switch_gamepads, &ctx, test_source) == nk_true);
         NK_ASSERT(test_source_live == 1);
         nk_gamepad_set_available(&switch_gamepads, 1, nk_true);
@@ -494,12 +494,12 @@ int main(void) {
         nk_gamepad_axis(&switch_gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X, 0.5f);
         nk_gamepad_axis(&switch_gamepads, 1, NK_GAMEPAD_AXIS_LEFT_X, 0.25f);
 
-        /* Re-selecting the source frees the old one first, and keeps the context. */
+        // Re-selecting the source frees the old one first, and keeps the context.
         NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, test_source) == nk_true);
         NK_ASSERT(test_source_live == 1);
         NK_ASSERT(switch_gamepads.ctx == &ctx);
 
-        /* State is carried over only to gamepads the new source reports as available. */
+        // State is carried over only to gamepads the new source reports as available.
         NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, 0) == nk_true);
         NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
         NK_ASSERT(nk_gamepad_get_axis(&switch_gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.5f);
@@ -508,14 +508,14 @@ int main(void) {
         NK_ASSERT(switch_gamepads.gamepads[1].buttons_prev == 0);
         NK_ASSERT(switch_gamepads.gamepads[1].axes[NK_GAMEPAD_AXIS_LEFT_X] == 0.0f);
 
-        /* A source that fails to initialize leaves the previous source in place. */
+        // A source that fails to initialize leaves the previous source in place.
         NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, fail_source) == nk_false);
         NK_ASSERT(test_source_live == 1);
         NK_ASSERT(switch_gamepads.ctx == &ctx);
         NK_ASSERT(switch_gamepads.input_source.init == test_source_init);
         NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, 0) == nk_true);
 
-        /* Held button and axis state survives a failed switch. */
+        // Held button and axis state survives a failed switch.
         NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
         NK_ASSERT(nk_gamepad_get_axis(&switch_gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.5f);
 
@@ -523,7 +523,7 @@ int main(void) {
         NK_ASSERT(test_source_live == 0);
     }
 
-    /* When both the new and the previous source fail, fall back to the none source. */
+    // When both the new and the previous source fail, fall back to the none source.
     {
         struct nk_gamepads switch_gamepads;
         struct nk_gamepad_input_source flaky_source = { .init = test_source_init_flaky };
@@ -539,7 +539,7 @@ int main(void) {
         NK_ASSERT(switch_gamepads.input_source.id == NK_GAMEPAD_INPUT_SOURCE_NONE);
         NK_ASSERT(nk_gamepad_is_available(&switch_gamepads, -1) == nk_false);
 
-        /* The struct is still usable. */
+        // The struct is still usable.
         nk_gamepad_update(&switch_gamepads);
         NK_ASSERT(strcmp(switch_gamepads.gamepads[0].name, "Controller 1") == 0);
         test_source_allowed = nk_true;

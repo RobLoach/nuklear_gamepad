@@ -29,7 +29,7 @@ extern "C" {
 NK_API void nk_gamepad_sdl_handle_event(struct nk_gamepads* gamepads, SDL_Event *event) {
     switch (event->type) {
         case SDL_CONTROLLERDEVICEADDED: {
-            /* For SDL_CONTROLLERDEVICEADDED, cdevice.which is a device index. */
+            // For SDL_CONTROLLERDEVICEADDED, cdevice.which is a device index.
             int which = event->cdevice.which;
             if (SDL_IsGameController(which)) {
                 SDL_JoystickID instance_id = SDL_JoystickGetDeviceInstanceID(which);
@@ -55,7 +55,7 @@ NK_API void nk_gamepad_sdl_handle_event(struct nk_gamepads* gamepads, SDL_Event 
             break;
         }
         case SDL_CONTROLLERDEVICEREMOVED: {
-            /* For SDL_CONTROLLERDEVICEREMOVED, cdevice.which is a joystick instance id. */
+            // For SDL_CONTROLLERDEVICEREMOVED, cdevice.which is a joystick instance id.
             for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
                 if (gamepads->gamepads[i].data != NULL &&
                     SDL_JoystickInstanceID(SDL_GameControllerGetJoystick((SDL_GameController*)gamepads->gamepads[i].data)) == event->cdevice.which) {
@@ -144,7 +144,7 @@ NK_API void nk_gamepad_sdl_update(struct nk_gamepads* gamepads, void* user_data)
 
         SDL_GameController* controller = (SDL_GameController*)gamepads->gamepads[num].data;
 
-        /* Check to make sure it's still attached. */
+        // Check to make sure it's still attached.
         if (SDL_GameControllerGetAttached(controller) == SDL_FALSE) {
             nk_gamepad_set_available(gamepads, num, nk_false);
             SDL_GameControllerClose(controller);
@@ -158,11 +158,11 @@ NK_API void nk_gamepad_sdl_update(struct nk_gamepads* gamepads, void* user_data)
             }
         }
 
-        /* SDL reports the triggers as 0..32767, where 0 is released */
+        // SDL reports the triggers as 0..32767, where 0 is released
         float leftTrigger  = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_TRIGGERLEFT) / 32767.0f;
         float rightTrigger = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) / 32767.0f;
 
-        /* Axes: SDL returns Sint16 in range -32768..32767 (sticks) */
+        // Axes: SDL returns Sint16 in range -32768..32767 (sticks)
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X, SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTX) / 32767.0f);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_Y, SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTY) / 32767.0f);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_X, SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_RIGHTX) / 32767.0f);
@@ -170,7 +170,7 @@ NK_API void nk_gamepad_sdl_update(struct nk_gamepads* gamepads, void* user_data)
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_TRIGGER, leftTrigger);
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_TRIGGER, rightTrigger);
 
-        /* L2 / R2 */
+        // L2 / R2
         nk_gamepad_button(gamepads, num, NK_GAMEPAD_BUTTON_L2, leftTrigger  > NK_GAMEPAD_TRIGGER_THRESHOLD ? nk_true : nk_false);
         nk_gamepad_button(gamepads, num, NK_GAMEPAD_BUTTON_R2, rightTrigger > NK_GAMEPAD_TRIGGER_THRESHOLD ? nk_true : nk_false);
     }

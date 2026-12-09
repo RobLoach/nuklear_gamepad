@@ -66,7 +66,7 @@ NK_API void nk_gamepad_raylib_update(struct nk_gamepads* gamepads, void* user_da
         return;
     }
 
-    /* Put newly connected gamepads in the first free slot. Each slot's data holds its device index + 1, so NULL is free. */
+    // Put newly connected gamepads in the first free slot. Each slot's data holds its device index + 1, so NULL is free.
     for (int device = 0; device < NK_GAMEPAD_RAYLIB_MAX_GAMEPADS; device++) {
         if (!IsGamepadAvailable(device)) {
             continue;
@@ -93,7 +93,7 @@ NK_API void nk_gamepad_raylib_update(struct nk_gamepads* gamepads, void* user_da
         }
         int device = (int)(nk_ptr)gamepads->gamepads[num].data - 1;
 
-        /* Make sure it's still connected. */
+        // Make sure it's still connected.
         if (!IsGamepadAvailable(device)) {
             gamepads->gamepads[num].data = NULL;
             nk_gamepad_set_available(gamepads, num, nk_false);
@@ -107,11 +107,11 @@ NK_API void nk_gamepad_raylib_update(struct nk_gamepads* gamepads, void* user_da
             }
         }
 
-        /* raylib reports the triggers as -1..1, where -1 is released, so remap them to 0..1 */
+        // raylib reports the triggers as -1..1, where -1 is released, so remap them to 0..1
         float leftTrigger  = (GetGamepadAxisMovement(device, GAMEPAD_AXIS_LEFT_TRIGGER)  + 1.0f) * 0.5f;
         float rightTrigger = (GetGamepadAxisMovement(device, GAMEPAD_AXIS_RIGHT_TRIGGER) + 1.0f) * 0.5f;
 
-        /* Axes: raylib sticks are -1..1 */
+        // Axes: raylib sticks are -1..1
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_X,       GetGamepadAxisMovement(device, GAMEPAD_AXIS_LEFT_X));
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_LEFT_Y,       GetGamepadAxisMovement(device, GAMEPAD_AXIS_LEFT_Y));
         nk_gamepad_axis(gamepads, num, NK_GAMEPAD_AXIS_RIGHT_X,      GetGamepadAxisMovement(device, GAMEPAD_AXIS_RIGHT_X));

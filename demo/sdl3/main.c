@@ -1,4 +1,4 @@
-/* nuklear - public domain */
+// nuklear - public domain
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -24,7 +24,7 @@
 #define NK_INCLUDE_FONT_BAKING
 #define NK_INCLUDE_DEFAULT_FONT
 
-/*#define NK_INCLUDE_DEFAULT_ALLOCATOR*/
+// #define NK_INCLUDE_DEFAULT_ALLOCATOR
 
 #define NK_INCLUDE_COMMAND_USERDATA
 #define NK_INCLUDE_VERTEX_BUFFER_OUTPUT
@@ -37,7 +37,7 @@
     #define NK_UINT16            Uint16
     #define NK_INT32             Sint32
     #define NK_UINT32            Uint32
-    /* SDL guarantees 'uintptr_t' typedef */
+    // SDL guarantees 'uintptr_t' typedef
     #define NK_SIZE_TYPE         uintptr_t
     #define NK_POINTER_TYPE      uintptr_t
 #endif
@@ -86,7 +86,7 @@ static char* nk_sdl_dtoa(char *str, double d);
 #define NK_SDL3_RENDERER_IMPLEMENTATION
 #include "../../vendor/nuklear/demo/sdl3_renderer/nuklear_sdl3_renderer.h"
 
-/* Nuklear Gamepad */
+// Nuklear Gamepad
 #define NK_GAMEPAD_SDL3
 #define NK_GAMEPAD_KEYBOARD
 #define NK_GAMEPAD_IMPLEMENTATION
@@ -165,7 +165,7 @@ SDL_AppInit(void** appstate, int argc, char* argv[])
         app->AA = NK_ANTI_ALIASING_ON;
     }
 
-    /* Initialize the Gamepads */
+    // Initialize the Gamepads
     nk_gamepad_init(&app->gamepads, ctx, NULL);
 
     nk_input_begin(ctx);
@@ -187,7 +187,7 @@ SDL_AppEvent(void *appstate, SDL_Event* event)
 
     nk_sdl_handle_event(app->ctx, event);
 
-    /* Handle the Gamepad event. */
+    // Handle the Gamepad event.
     nk_gamepad_sdl3_handle_event(&app->gamepads, event);
 
     return SDL_APP_CONTINUE;
@@ -199,12 +199,12 @@ SDL_AppIterate(void *appstate)
     struct nk_sdl_app* app = (struct nk_sdl_app*)appstate;
     struct nk_context* ctx = app->ctx;
 
-    /* Update the Gamepad state. */
+    // Update the Gamepad state.
     nk_gamepad_update(&app->gamepads);
 
     nk_input_end(ctx);
 
-    /* Render the gamepad demo. */
+    // Render the gamepad demo.
     nuklear_gamepad_demo(ctx, &app->gamepads, NULL);
 
     SDL_SetRenderDrawColor(app->renderer, 0, 0, 0, 255);
@@ -228,7 +228,7 @@ SDL_AppQuit(void* appstate, SDL_AppResult result)
     if (app) {
         nk_input_end(app->ctx);
 
-        /* Free the Gamepads */
+        // Free the Gamepads
         nk_gamepad_free(&app->gamepads);
 
         nk_sdl_shutdown(app->ctx);
