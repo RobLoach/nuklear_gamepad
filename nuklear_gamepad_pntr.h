@@ -61,10 +61,10 @@ NK_API void nk_gamepad_pntr_update(struct nk_gamepads* gamepads, void* user_data
 
     for (int num = 0; num < NK_GAMEPAD_MAX && num < PNTR_APP_MAX_GAMEPADS; num++) {
         /* pntr has no gamepad connect/disconnect events, so detect availability
-         * via button presses (state transitions). Once detected, the gamepad
-         * stays available since there is no way to detect disconnection. */
+         * via button presses. Once detected, the gamepad stays available
+         * since there is no way to detect disconnection. */
         if (!gamepads->gamepads[num].available) {
-            if ((app->gamepadButtonState[num] & ~app->gamepadButtonStatePrevious[num]) == 0) {
+            if (app->gamepadButtonPressed[num] == 0) {
                 continue;
             }
             gamepads->gamepads[num].available = nk_true;
