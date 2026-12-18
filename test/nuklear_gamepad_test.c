@@ -388,6 +388,37 @@ int main(void) {
         gamepads.ctx->input.mouse.scroll_delta.y = 0.0f;
     }
 
+    // nk_gamepad_mouse: the first motion's delta from Nuklear's zeroed prev is ignored
+    printf("nk_gamepad_mouse first motion\n");
+    {
+        struct nk_context mctx;
+        struct nk_gamepads mgamepads;
+        nk_init_default(&mctx, 0);
+        nk_gamepad_init_with_source(&mgamepads, &mctx, nk_gamepad_mouse_input_source(NULL));
+
+        nk_input_begin(&mctx);
+        nk_input_motion(&mctx, 500, 400);
+        nk_input_end(&mctx);
+        nk_gamepad_update(&mgamepads);
+        NK_ASSERT(nk_gamepad_is_button_down(&mgamepads, 0, NK_GAMEPAD_BUTTON_RIGHT) == nk_false);
+        NK_ASSERT(nk_gamepad_is_button_down(&mgamepads, 0, NK_GAMEPAD_BUTTON_DOWN) == nk_false);
+        NK_ASSERT(nk_gamepad_is_button_pressed(&mgamepads, 0, NK_GAMEPAD_BUTTON_RIGHT) == nk_false);
+        NK_ASSERT(nk_gamepad_is_button_pressed(&mgamepads, 0, NK_GAMEPAD_BUTTON_DOWN) == nk_false);
+        NK_ASSERT(nk_gamepad_get_axis(&mgamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.0f);
+        NK_ASSERT(nk_gamepad_get_axis(&mgamepads, 0, NK_GAMEPAD_AXIS_LEFT_Y) == 0.0f);
+
+        // A following real movement still registers
+        nk_input_begin(&mctx);
+        nk_input_motion(&mctx, 506, 400);
+        nk_input_end(&mctx);
+        nk_gamepad_update(&mgamepads);
+        NK_ASSERT(nk_gamepad_get_axis(&mgamepads, 0, NK_GAMEPAD_AXIS_LEFT_X) == 0.5f);
+        NK_ASSERT(nk_gamepad_get_axis(&mgamepads, 0, NK_GAMEPAD_AXIS_LEFT_Y) == 0.0f);
+
+        nk_gamepad_free(&mgamepads);
+        nk_free(&mctx);
+    }
+
     // nk_gamepad_axis() / nk_gamepad_get_axis()
     printf("nk_gamepad_axis()\n");
     nk_gamepad_axis(&gamepads, 0, NK_GAMEPAD_AXIS_LEFT_X, 0.75f);

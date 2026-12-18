@@ -125,6 +125,15 @@ NK_API void nk_gamepad_mouse_update(struct nk_gamepads* gamepads, void* user_dat
     // Mouse delta maps to left stick axes
     float dx = mouse->delta.x / sensitivity;
     float dy = mouse->delta.y / sensitivity;
+
+    // Nuklear's mouse.prev starts at (0,0), so the first motion reports the absolute cursor position as its delta.
+    // Ignore it until a real position has been seen, flagged by a non-NULL data. A cursor really at (0,0) loses one frame.
+    if (gamepads->gamepads[0].data == NULL && (mouse->pos.x != 0.0f || mouse->pos.y != 0.0f)) {
+        if (mouse->prev.x == 0.0f && mouse->prev.y == 0.0f) {
+            dx = dy = 0.0f;
+        }
+        gamepads->gamepads[0].data = gamepads;
+    }
     if (dx >  1.0f) dx =  1.0f;
     if (dx < -1.0f) dx = -1.0f;
     if (dy >  1.0f) dy =  1.0f;
