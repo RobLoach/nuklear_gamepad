@@ -165,16 +165,6 @@ while (SDL_PollEvent(&event)) {
 }
 ```
 
-With SDL2, initialize `SDL_INIT_GAMECONTROLLER` yourself before `nk_gamepad_init()`. SDL3 starts `SDL_INIT_GAMEPAD` for you if it isn't already running.
-
-GLFW requires GLFW 3.3 or newer, for its gamepad API.
-
-pntr needs the `pntr_app*` passed as `user_data`, otherwise no input is read. As pntr has no connect events, a gamepad only becomes available after its first button press:
-
-``` c
-nk_gamepad_init(&gamepads, ctx, app);
-```
-
 ## License
 
 Unless stated otherwise, all works are:
