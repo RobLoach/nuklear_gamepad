@@ -22,6 +22,9 @@ Gamepad API for [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear). Require
 struct nk_gamepads gamepads;
 nk_gamepad_init(&gamepads, ctx, NULL);
 
+// Update the gamepad state once per frame, before querying it.
+nk_gamepad_update(&gamepads);
+
 // Act on whether or not the A button is pushed
 if (nk_gamepad_is_button_down(&gamepads, 0, NK_GAMEPAD_BUTTON_A)) {
     nk_label(ctx, "Button A is down", NK_TEXT_LEFT);
@@ -113,8 +116,9 @@ if (nk_gamepad_input_source_supports(&gamepads, NK_GAMEPAD_CAP_AXES)) {
 | `NK_GAMEPAD_MOUSE_SENSITIVITY` | Pixels of mouse delta per frame to reach a full axis. Defaults to `12.0f` |
 | `NK_GAMEPAD_MOUSE_SCROLL_SENSITIVITY` | Wheel notches of scroll delta per frame to reach a full right stick axis. Defaults to `1.0f` |
 | `NK_GAMEPAD_MOUSE_DPAD_THRESHOLD` | Mouse axis magnitude at which D-pad buttons count as pressed. Defaults to `0.999f` |
+| `NK_GAMEPAD_RAYLIB_MAX_GAMEPADS` | Maximum amount of gamepads polled through raylib. Defaults to raylib's `MAX_GAMEPADS`, or `4` |
 
-The library version is available through `NK_GAMEPAD_VERSION` (a string, like `"1.0.2"`), along with `NK_GAMEPAD_VERSION_MAJOR`, `NK_GAMEPAD_VERSION_MINOR` and `NK_GAMEPAD_VERSION_PATCH`.
+The library version is available through `NK_GAMEPAD_VERSION` (a string, like `"1.2.0"`), along with `NK_GAMEPAD_VERSION_MAJOR`, `NK_GAMEPAD_VERSION_MINOR` and `NK_GAMEPAD_VERSION_PATCH`.
 
 ## Custom Integration
 
@@ -156,8 +160,19 @@ When using SDL, pass your events through so that controllers plugged in or unplu
 
 ``` c
 while (SDL_PollEvent(&event)) {
-    nk_gamepad_sdl3_handle_event(&gamepads, &event);
+    nk_gamepad_sdl3_handle_event(&gamepads, &event); // SDL3
+    nk_gamepad_sdl_handle_event(&gamepads, &event);  // Or, with SDL2
 }
+```
+
+With SDL2, initialize `SDL_INIT_GAMECONTROLLER` yourself before `nk_gamepad_init()`. SDL3 starts `SDL_INIT_GAMEPAD` for you if it isn't already running.
+
+GLFW requires GLFW 3.3 or newer, for its gamepad API.
+
+pntr needs the `pntr_app*` passed as `user_data`, otherwise no input is read. As pntr has no connect events, a gamepad only becomes available after its first button press:
+
+``` c
+nk_gamepad_init(&gamepads, ctx, app);
 ```
 
 ## License
