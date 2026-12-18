@@ -160,8 +160,7 @@ When using SDL, pass your events through so that controllers plugged in or unplu
 
 ``` c
 while (SDL_PollEvent(&event)) {
-    nk_gamepad_sdl3_handle_event(&gamepads, &event); // SDL3
-    nk_gamepad_sdl_handle_event(&gamepads, &event);  // Or, with SDL2
+    nk_gamepad_sdl3_handle_event(&gamepads, &event);
 }
 ```
 
