@@ -186,6 +186,7 @@ struct nk_gamepad {
     nk_bool available;
     unsigned int buttons;
     unsigned int buttons_prev;
+    unsigned int buttons_carried; // Buttons carried over from the previous input source, which do not trigger events on the next update.
     float axes[NK_GAMEPAD_AXIS_LAST];
     char name[NK_GAMEPAD_NAME_SIZE];
     void* data;
@@ -449,6 +450,8 @@ NK_API struct nk_gamepad_input_source* nk_gamepad_input_source(struct nk_gamepad
  *
  * The gamepad system must already be initialized. The old input source is freed before the new one
  * is initialized, and button and axis state is carried over to the gamepads that are still available.
+ * Carried over buttons do not report pressed or released events on the next nk_gamepad_update(), so
+ * switching sources while a button is held does not trigger it.
  *
  * If the new input source fails to initialize, the previous input source is re-initialized and its
  * state restored. If that also fails, the gamepad system falls back to the "none" input source, so
@@ -737,6 +740,12 @@ NK_API void nk_gamepad_update(struct nk_gamepads* gamepads) {
 
     if (gamepads->input_source.update != NULL) {
         gamepads->input_source.update(gamepads, gamepads->input_source.user_data);
+    }
+
+    // Carried over buttons are only seen as previously down if the new input source still reports them.
+    for (int i = 0; i < NK_GAMEPAD_MAX; i++) {
+        gamepads->gamepads[i].buttons_prev &= gamepads->gamepads[i].buttons | ~gamepads->gamepads[i].buttons_carried;
+        gamepads->gamepads[i].buttons_carried = 0;
     }
 }
 
@@ -1046,6 +1055,7 @@ NK_API nk_bool nk_gamepad_set_input_source(struct nk_gamepads* gamepads, struct 
         }
         gamepads->gamepads[i].buttons = old_gamepads.gamepads[i].buttons;
         gamepads->gamepads[i].buttons_prev = old_gamepads.gamepads[i].buttons_prev;
+        gamepads->gamepads[i].buttons_carried = old_gamepads.gamepads[i].buttons;
         NK_MEMCPY(gamepads->gamepads[i].axes, old_gamepads.gamepads[i].axes, sizeof(gamepads->gamepads[i].axes));
     }
 
