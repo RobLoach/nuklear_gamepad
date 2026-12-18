@@ -548,6 +548,39 @@ int main(void) {
         nk_gamepad_free(&switch_gamepads);
     }
 
+    // Switching sources does not report pressed or released edges for carried over buttons.
+    {
+        struct nk_gamepads switch_gamepads;
+        NK_ASSERT(nk_gamepad_init_with_source(&switch_gamepads, &ctx, nk_gamepad_mouse_input_source(NULL)) == nk_true);
+        nk_input_begin(&ctx);
+        nk_input_button(&ctx, NK_BUTTON_LEFT, 0, 0, nk_true);
+        nk_input_end(&ctx);
+        nk_gamepad_update(&switch_gamepads);
+        NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
+
+        // The keyboard never reports A, so it is neither pressed nor released.
+        NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, nk_gamepad_keyboard_input_source(NULL)) == nk_true);
+        NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
+        nk_gamepad_update(&switch_gamepads);
+        NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_false);
+        NK_ASSERT(nk_gamepad_is_button_pressed(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_false);
+        NK_ASSERT(nk_gamepad_is_button_released(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_false);
+
+        // Re-selecting the mouse while A is held does not press it again, but releasing it does.
+        NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, nk_gamepad_mouse_input_source(NULL)) == nk_true);
+        nk_gamepad_update(&switch_gamepads);
+        NK_ASSERT(nk_gamepad_set_input_source(&switch_gamepads, nk_gamepad_mouse_input_source(NULL)) == nk_true);
+        nk_gamepad_update(&switch_gamepads);
+        NK_ASSERT(nk_gamepad_is_button_down(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
+        NK_ASSERT(nk_gamepad_is_button_pressed(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_false);
+        nk_input_begin(&ctx);
+        nk_input_button(&ctx, NK_BUTTON_LEFT, 0, 0, nk_false);
+        nk_input_end(&ctx);
+        nk_gamepad_update(&switch_gamepads);
+        NK_ASSERT(nk_gamepad_is_button_released(&switch_gamepads, 0, NK_GAMEPAD_BUTTON_A) == nk_true);
+        nk_gamepad_free(&switch_gamepads);
+    }
+
     printf("nk_gamepad_free()\n");
     nk_gamepad_free(&gamepads);
 
